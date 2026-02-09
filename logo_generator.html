@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuranFlow Logo Generator</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: transparent;
+        }
+        .icon-container {
+            width: 1024px;
+            height: 1024px;
+            background: linear-gradient(135deg, #064E3B 0%, #065F46 100%);
+            border-radius: 22.5%; /* iOS Style rounding */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.3);
+        }
+        /* Subtle glow */
+        .glow {
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            top: -25%;
+            left: -25%;
+        }
+        .logo-content {
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .quran-shape {
+            width: 500px;
+            height: 400px;
+            background-color: white;
+            clip-path: polygon(
+                0% 10%, 45% 0%, 50% 10%, 55% 0%, 100% 10%,
+                100% 90%, 55% 100%, 50% 90%, 45% 100%, 0% 90%
+            );
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+        .center-line {
+            position: absolute;
+            left: 49%;
+            top: 10%;
+            width: 2%;
+            height: 80%;
+            background-color: #064E3B;
+            opacity: 0.2;
+            border-radius: 10px;
+        }
+        .flow-line {
+            margin-top: 40px;
+            width: 300px;
+            height: 12px;
+            background: linear-gradient(90deg, transparent, #FDE68A, transparent);
+            border-radius: 10px;
+            opacity: 0.8;
+            filter: blur(1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="icon-container" id="icon">
+        <div class="glow"></div>
+        <div class="logo-content">
+            <div class="quran-shape">
+                <div class="center-line"></div>
+            </div>
+            <div class="flow-line"></div>
+        </div>
+    </div>
+</body>
+</html>

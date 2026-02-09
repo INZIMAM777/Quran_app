@@ -11,7 +11,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#4A7C59"
+      "backgroundColor": "#064E3B"
     },
     "ios": {
       "supportsTablet": true,
@@ -20,7 +20,7 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#4A7C59"
+        "backgroundColor": "#064E3B"
       },
       "package": "com.quranflow.app",
       "edgeToEdgeEnabled": true
@@ -30,6 +30,12 @@
     },
     "plugins": [
       "expo-router"
-    ]
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "520eeae1-a3fa-4d4d-8856-5d428b119ce1"
+      }
+    }
   }
 }
