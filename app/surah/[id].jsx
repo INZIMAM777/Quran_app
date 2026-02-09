@@ -1,0 +1,184 @@
+import { View, Text, StyleSheet, FlatList, ActivityIndicator, TouchableOpacity } from 'react-native';
+import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
+import { useState, useEffect } from 'react';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import { useTheme } from '../../contexts/ThemeContext';
+import { useSettings } from '../../contexts/SettingsContext';
+import { useAudio } from '../../contexts/AudioContext';
+import { useBookmarks } from '../../contexts/BookmarkContext';
+import { useLastRead } from '../../contexts/LastReadContext';
+import { getSurahWithTranslation } from '../../services/api';
+import AyahCard from '../../components/reading/AyahCard';
+import BismillahHeader from '../../components/reading/BismillahHeader';
+import { Spacing } from '../../constants/Layout';
+import { FontSizes } from '../../constants/Fonts';
+
+export default function SurahReadingScreen() {
+    const { id } = useLocalSearchParams();
+    const router = useRouter();
+    const { colors } = useTheme();
+    const { settings } = useSettings();
+    const { playAyah, currentAyah, isPlaying } = useAudio();
+    const { isBookmarked, toggleBookmark } = useBookmarks();
+    const { saveLastRead } = useLastRead();
+    const [surah, setSurah] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(null);
+
+    useEffect(() => {
+        if (id) {
+            loadSurah();
+        }
+    }, [id]);
+
+    const loadSurah = async () => {
+        try {
+            setLoading(true);
+            setError(null);
+            const data = await getSurahWithTranslation(id);
+            setSurah(data);
+
+            // Save last read position
+            saveLastRead(data.number, data.englishName, 1);
+        } catch (err) {
+            setError('Failed to load Surah. Please try again.');
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const renderHeader = () => (
+        <View style={[styles.header, { borderBottomColor: colors.border }]}>
+            <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
+                <Ionicons name="arrow-back" size={24} color={colors.textPrimary} />
+            </TouchableOpacity>
+
+            <View style={styles.headerTitleContainer}>
+                {surah && (
+                    <>
+                        <Text style={[styles.headerTitleEnglish, { color: colors.textPrimary }]}>
+                            {surah.englishName}
+                        </Text>
+                        <Text style={[styles.headerTitleArabic, { color: colors.textSecondary }]}>
+                            {surah.name}
+                        </Text>
+                    </>
+                )}
+            </View>
+
+            <TouchableOpacity style={styles.optionsButton}>
+                <Ionicons name="ellipsis-vertical" size={24} color={colors.textPrimary} />
+            </TouchableOpacity>
+        </View>
+    );
+
+    if (loading) {
+        return (
+            <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+                <Stack.Screen options={{ headerShown: false }} />
+                {renderHeader()}
+                <View style={styles.centerContent}>
+                    <ActivityIndicator size="large" color={colors.primary} />
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    if (error) {
+        return (
+            <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+                <Stack.Screen options={{ headerShown: false }} />
+                {renderHeader()}
+                <View style={styles.centerContent}>
+                    <Text style={[styles.errorText, { color: colors.error }]}>{error}</Text>
+                    <TouchableOpacity onPress={loadSurah} style={styles.retryButton}>
+                        <Text style={[styles.retryText, { color: colors.primary }]}>Retry</Text>
+                    </TouchableOpacity>
+                </View>
+            </SafeAreaView>
+        );
+    }
+
+    return (
+        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
+            <Stack.Screen options={{ headerShown: false }} />
+            {renderHeader()}
+
+            <FlatList
+                data={surah?.ayahs}
+                renderItem={({ item }) => (
+                    <AyahCard
+                        ayah={item}
+                        showTranslation={settings.showTranslation}
+                        fontSize={settings.fontSize}
+                        isPlaying={isPlaying && currentAyah?.number === item.number}
+                        isBookmarked={isBookmarked(surah.number, item.numberInSurah)}
+                        onPlay={() => playAyah(item)}
+                        onBookmark={() => toggleBookmark({
+                            surahNumber: surah.number,
+                            ayahNumber: item.numberInSurah,
+                            surahName: surah.englishName,
+                            arabicPreview: item.text.substring(0, 50) + '...',
+                        })}
+                    />
+                )}
+                ListHeaderComponent={() =>
+                    surah && surah.number !== 1 && surah.number !== 9 ? <BismillahHeader /> : null
+                }
+                keyExtractor={(item) => item.number.toString()}
+                contentContainerStyle={styles.listContent}
+                showsVerticalScrollIndicator={false}
+            />
+        </SafeAreaView>
+    );
+}
+
+const styles = StyleSheet.create({
+    container: {
+        flex: 1,
+    },
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: Spacing.md,
+        paddingVertical: Spacing.sm,
+        borderBottomWidth: 1,
+        height: 60,
+    },
+    backButton: {
+        padding: Spacing.sm,
+    },
+    headerTitleContainer: {
+        flex: 1,
+        alignItems: 'center',
+    },
+    headerTitleEnglish: {
+        fontSize: FontSizes.heading3,
+        fontWeight: 'bold',
+    },
+    headerTitleArabic: {
+        fontSize: FontSizes.caption,
+    },
+    optionsButton: {
+        padding: Spacing.sm,
+    },
+    centerContent: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+    },
+    listContent: {
+        paddingBottom: Spacing.xl,
+    },
+    errorText: {
+        marginBottom: Spacing.md,
+    },
+    retryButton: {
+        padding: Spacing.md,
+    },
+    retryText: {
+        fontWeight: 'bold',
+    },
+});
