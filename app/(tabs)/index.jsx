@@ -7,6 +7,7 @@ import { getAllSurahs } from '../../services/api';
 import { Spacing } from '../../constants/Layout';
 import { FontSizes } from '../../constants/Fonts';
 import LastReadBanner from '../../components/home/LastReadBanner';
+import Logo from '../../components/common/Logo';
 
 export default function SurahListScreen() {
     const { colors } = useTheme();
@@ -98,8 +99,9 @@ export default function SurahListScreen() {
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
             <View style={styles.header}>
+                <Logo size={60} color={colors.primary} />
                 <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>
-                    Holy Quran
+                    Listen & Understand
                 </Text>
                 <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>
                     ٱلْقُرْآن ٱلْكَرِيم

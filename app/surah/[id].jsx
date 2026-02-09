@@ -13,18 +13,21 @@ import AyahCard from '../../components/reading/AyahCard';
 import BismillahHeader from '../../components/reading/BismillahHeader';
 import { Spacing } from '../../constants/Layout';
 import { FontSizes } from '../../constants/Fonts';
+import { useReadingProgress } from '../../hooks/useReadingProgress';
 
 export default function SurahReadingScreen() {
     const { id } = useLocalSearchParams();
     const router = useRouter();
     const { colors } = useTheme();
     const { settings } = useSettings();
-    const { playAyah, currentAyah, isPlaying } = useAudio();
+    const { playAyah, playSurah, currentAyah, isPlaying, stopAudio } = useAudio();
     const { isBookmarked, toggleBookmark } = useBookmarks();
     const { saveLastRead } = useLastRead();
     const [surah, setSurah] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+
+    const { flatListRef, onViewableItemsChanged, viewabilityConfig } = useReadingProgress(surah);
 
     useEffect(() => {
         if (id) {
@@ -38,14 +41,18 @@ export default function SurahReadingScreen() {
             setError(null);
             const data = await getSurahWithTranslation(id);
             setSurah(data);
-
-            // Save last read position
-            saveLastRead(data.number, data.englishName, 1);
+            // Progress is now managed by useReadingProgress hook automatically
         } catch (err) {
             setError('Failed to load Surah. Please try again.');
             console.error(err);
         } finally {
             setLoading(false);
+        }
+    };
+
+    const navigateToNextSurah = () => {
+        if (surah && surah.number < 114) {
+            router.replace(`/surah/${surah.number + 1}`);
         }
     };
 
@@ -68,8 +75,15 @@ export default function SurahReadingScreen() {
                 )}
             </View>
 
-            <TouchableOpacity style={styles.optionsButton}>
-                <Ionicons name="ellipsis-vertical" size={24} color={colors.textPrimary} />
+            <TouchableOpacity
+                style={styles.optionsButton}
+                onPress={() => isPlaying ? stopAudio() : playSurah(surah.ayahs)}
+            >
+                <Ionicons
+                    name={isPlaying ? "stop-circle" : "play-circle"}
+                    size={28}
+                    color={colors.primary}
+                />
             </TouchableOpacity>
         </View>
     );
@@ -107,6 +121,7 @@ export default function SurahReadingScreen() {
             {renderHeader()}
 
             <FlatList
+                ref={flatListRef}
                 data={surah?.ayahs}
                 renderItem={({ item }) => (
                     <AyahCard
@@ -124,8 +139,26 @@ export default function SurahReadingScreen() {
                         })}
                     />
                 )}
+                onViewableItemsChanged={onViewableItemsChanged}
+                viewabilityConfig={viewabilityConfig}
+                getItemLayout={(data, index) => (
+                    { length: 150, offset: 150 * index, index } // Estimate height for faster scrolling
+                )}
                 ListHeaderComponent={() =>
                     surah && surah.number !== 1 && surah.number !== 9 ? <BismillahHeader /> : null
+                }
+                ListFooterComponent={() =>
+                    surah && surah.number < 114 ? (
+                        <TouchableOpacity
+                            style={[styles.nextButton, { backgroundColor: colors.primary + '10', borderColor: colors.primary }]}
+                            onPress={navigateToNextSurah}
+                        >
+                            <Text style={[styles.nextButtonText, { color: colors.primary }]}>
+                                Next: Surah {surah.number + 1}
+                            </Text>
+                            <Ionicons name="arrow-forward" size={20} color={colors.primary} />
+                        </TouchableOpacity>
+                    ) : null
                 }
                 keyExtractor={(item) => item.number.toString()}
                 contentContainerStyle={styles.listContent}
@@ -180,5 +213,20 @@ const styles = StyleSheet.create({
     },
     retryText: {
         fontWeight: 'bold',
+    },
+    nextButton: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        margin: Spacing.lg,
+        padding: Spacing.md,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderStyle: 'dashed',
+    },
+    nextButtonText: {
+        fontSize: FontSizes.bodyLarge,
+        fontWeight: 'bold',
+        marginRight: Spacing.sm,
     },
 });

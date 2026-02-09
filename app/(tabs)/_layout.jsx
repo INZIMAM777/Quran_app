@@ -28,6 +28,15 @@ export default function TabsLayout() {
             <Tabs.Screen
                 name="index"
                 options={{
+                    title: 'Listen',
+                    tabBarIcon: ({ color, size }) => (
+                        <Ionicons name="headset-outline" size={size} color={color} />
+                    ),
+                }}
+            />
+            <Tabs.Screen
+                name="mushaf"
+                options={{
                     title: 'Read',
                     tabBarIcon: ({ color, size }) => (
                         <Ionicons name="book-outline" size={size} color={color} />

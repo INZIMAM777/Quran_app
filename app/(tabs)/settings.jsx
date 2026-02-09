@@ -1,17 +1,23 @@
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TouchableOpacity, Switch, Modal } from 'react-native';
+import { useState } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useSettings } from '../../contexts/SettingsContext';
+import { RECITERS } from '../../services/api';
 import { Spacing, BorderRadius } from '../../constants/Layout';
 import { FontSizes } from '../../constants/Fonts';
 
 export default function SettingsScreen() {
-    const { colors, themeMode, setTheme, isDark } = useTheme();
+    const { colors, themeMode, setTheme } = useTheme();
+    const { settings, updateSetting } = useSettings();
+    const [showReciterModal, setShowReciterModal] = useState(false);
 
-    const SettingRow = ({ icon, title, subtitle, onPress, showArrow = true }) => (
+    const SettingRow = ({ icon, title, subtitle, onPress, showArrow = true, children }) => (
         <TouchableOpacity
             style={[styles.settingRow, { backgroundColor: colors.surface, borderColor: colors.border }]}
             onPress={onPress}
+            disabled={!onPress}
         >
             <View style={styles.settingLeft}>
                 <Ionicons name={icon} size={24} color={colors.primary} />
@@ -26,7 +32,7 @@ export default function SettingsScreen() {
                     )}
                 </View>
             </View>
-            {showArrow && (
+            {children ? children : showArrow && (
                 <Ionicons name="chevron-forward" size={20} color={colors.textTertiary} />
             )}
         </TouchableOpacity>
@@ -43,7 +49,7 @@ export default function SettingsScreen() {
                         key={mode}
                         style={[
                             styles.themeButton,
-                            { borderColor: colors.border },
+                            { borderColor: colors.border, backgroundColor: 'transparent' },
                             themeMode === mode && { backgroundColor: colors.primary, borderColor: colors.primary },
                         ]}
                         onPress={() => setTheme(mode)}
@@ -64,7 +70,7 @@ export default function SettingsScreen() {
     );
 
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
             <View style={styles.header}>
                 <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>
                     Settings
@@ -85,22 +91,49 @@ export default function SettingsScreen() {
                     <Text style={[styles.sectionTitle, { color: colors.textSecondary }]}>
                         READING PREFERENCES
                     </Text>
-                    <SettingRow
-                        icon="text-outline"
-                        title="Font Size"
-                        subtitle="Adjust text size"
-                        onPress={() => { }}
-                    />
-                    <SettingRow
-                        icon="language-outline"
-                        title="Translation"
-                        subtitle="Sahih International"
-                        onPress={() => { }}
-                    />
+
+                    <View style={[styles.settingRow, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                        <View style={styles.settingLeft}>
+                            <Ionicons name="text-outline" size={24} color={colors.primary} />
+                            <View style={styles.settingText}>
+                                <Text style={[styles.settingTitle, { color: colors.textPrimary }]}>Font Size ({Math.round(settings.fontSize)}px)</Text>
+                                <Text style={[styles.settingSubtitle, { color: colors.textSecondary }]}>Adjust Arabic text size</Text>
+                            </View>
+                        </View>
+                        <View style={styles.fontControls}>
+                            <TouchableOpacity
+                                style={[styles.fontBtn, { backgroundColor: colors.primary + '20' }]}
+                                onPress={() => updateSetting('fontSize', Math.max(20, settings.fontSize - 2))}
+                            >
+                                <Ionicons name="remove" size={20} color={colors.primary} />
+                            </TouchableOpacity>
+                            <TouchableOpacity
+                                style={[styles.fontBtn, { backgroundColor: colors.primary + '20', marginLeft: 8 }]}
+                                onPress={() => updateSetting('fontSize', Math.min(80, settings.fontSize + 2))}
+                            >
+                                <Ionicons name="add" size={20} color={colors.primary} />
+                            </TouchableOpacity>
+                        </View>
+                    </View>
+
                     <SettingRow
                         icon="eye-outline"
                         title="Show Translation"
-                        subtitle="Display by default"
+                        subtitle="Display verse meaning"
+                        showArrow={false}
+                    >
+                        <Switch
+                            value={settings.showTranslation}
+                            onValueChange={(val) => updateSetting('showTranslation', val)}
+                            trackColor={{ false: colors.border, true: colors.primary + '80' }}
+                            thumbColor={settings.showTranslation ? colors.primary : '#f4f3f4'}
+                        />
+                    </SettingRow>
+
+                    <SettingRow
+                        icon="language-outline"
+                        title="Translation Language"
+                        subtitle="English (Sahih International)"
                         onPress={() => { }}
                     />
                 </View>
@@ -113,16 +146,68 @@ export default function SettingsScreen() {
                     <SettingRow
                         icon="mic-outline"
                         title="Reciter"
-                        subtitle="Mishary Rashid Alafasy"
-                        onPress={() => { }}
+                        subtitle={RECITERS.find(r => r.id === settings.reciter)?.name || settings.reciter}
+                        onPress={() => setShowReciterModal(true)}
                     />
                     <SettingRow
                         icon="play-circle-outline"
-                        title="Auto-play Next Ayah"
-                        subtitle="Coming soon"
-                        onPress={() => { }}
-                    />
+                        title="Auto-play Next"
+                        subtitle="Continue to next verse"
+                        showArrow={false}
+                    >
+                        <Switch
+                            value={settings.autoPlayNext}
+                            onValueChange={(val) => updateSetting('autoPlayNext', val)}
+                            trackColor={{ false: colors.border, true: colors.primary + '80' }}
+                            thumbColor={settings.autoPlayNext ? colors.primary : '#f4f3f4'}
+                        />
+                    </SettingRow>
                 </View>
+
+                {/* Reciter Modal */}
+                <Modal
+                    visible={showReciterModal}
+                    transparent={true}
+                    animationType="slide"
+                    onRequestClose={() => setShowReciterModal(false)}
+                >
+                    <View style={[styles.modalOverlay, { backgroundColor: 'rgba(0,0,0,0.5)' }]}>
+                        <View style={[styles.modalContent, { backgroundColor: colors.background }]}>
+                            <View style={styles.modalHeader}>
+                                <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Choose Reciter</Text>
+                                <TouchableOpacity onPress={() => setShowReciterModal(false)}>
+                                    <Ionicons name="close" size={24} color={colors.textPrimary} />
+                                </TouchableOpacity>
+                            </View>
+                            <ScrollView>
+                                {RECITERS.map((reciter) => (
+                                    <TouchableOpacity
+                                        key={reciter.id}
+                                        style={[
+                                            styles.pickerItem,
+                                            settings.reciter === reciter.id && { backgroundColor: colors.primary + '10' }
+                                        ]}
+                                        onPress={() => {
+                                            updateSetting('reciter', reciter.id);
+                                            setShowReciterModal(false);
+                                        }}
+                                    >
+                                        <Text style={[
+                                            styles.pickerItemName,
+                                            { color: colors.textPrimary },
+                                            settings.reciter === reciter.id && { color: colors.primary }
+                                        ]}>
+                                            {reciter.name}
+                                        </Text>
+                                        {settings.reciter === reciter.id && (
+                                            <Ionicons name="checkmark" size={20} color={colors.primary} />
+                                        )}
+                                    </TouchableOpacity>
+                                ))}
+                            </ScrollView>
+                        </View>
+                    </View>
+                </Modal>
 
                 {/* About */}
                 <View style={styles.section}>
@@ -132,19 +217,13 @@ export default function SettingsScreen() {
                     <SettingRow
                         icon="information-circle-outline"
                         title="App Version"
-                        subtitle="1.0.0"
-                        showArrow={false}
-                    />
-                    <SettingRow
-                        icon="cloud-outline"
-                        title="Data Source"
-                        subtitle="AlQuran Cloud API"
+                        subtitle="1.1.0"
                         showArrow={false}
                     />
                     <SettingRow
                         icon="shield-checkmark-outline"
                         title="Privacy"
-                        subtitle="No ads, no tracking"
+                        subtitle="No ads, no tracking - 100% Halal"
                         showArrow={false}
                     />
                 </View>
@@ -154,7 +233,7 @@ export default function SettingsScreen() {
                         Made with ❤️ for the Ummah
                     </Text>
                     <Text style={[styles.footerText, { color: colors.textTertiary }]}>
-                        QuranFlow • 100% Halal
+                        QuranFlow • Keep us in your Duas
                     </Text>
                 </View>
             </ScrollView>
@@ -169,9 +248,11 @@ const styles = StyleSheet.create({
     header: {
         padding: Spacing.lg,
         alignItems: 'center',
+        borderBottomWidth: 1,
+        borderBottomColor: 'rgba(0,0,0,0.05)',
     },
     headerTitle: {
-        fontSize: FontSizes.heading1,
+        fontSize: FontSizes.heading2,
         fontWeight: 'bold',
     },
     content: {
@@ -179,14 +260,14 @@ const styles = StyleSheet.create({
         padding: Spacing.md,
     },
     section: {
-        marginBottom: Spacing.lg,
+        marginBottom: Spacing.xl,
     },
     sectionTitle: {
-        fontSize: FontSizes.caption,
-        fontWeight: '600',
+        fontSize: 12,
+        fontWeight: '700',
         marginBottom: Spacing.sm,
         marginLeft: Spacing.xs,
-        letterSpacing: 0.5,
+        letterSpacing: 1.2,
     },
     settingRow: {
         flexDirection: 'row',
@@ -208,11 +289,23 @@ const styles = StyleSheet.create({
     },
     settingTitle: {
         fontSize: FontSizes.body,
-        fontWeight: '500',
+        fontWeight: '600',
         marginBottom: 2,
     },
     settingSubtitle: {
         fontSize: FontSizes.caption,
+        opacity: 0.7,
+    },
+    fontControls: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    fontBtn: {
+        width: 36,
+        height: 36,
+        borderRadius: 18,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     themeSelector: {
         padding: Spacing.md,
@@ -221,7 +314,7 @@ const styles = StyleSheet.create({
     },
     themeSelectorTitle: {
         fontSize: FontSizes.body,
-        fontWeight: '500',
+        fontWeight: '600',
         marginBottom: Spacing.md,
     },
     themeButtons: {
@@ -230,21 +323,56 @@ const styles = StyleSheet.create({
     },
     themeButton: {
         flex: 1,
-        paddingVertical: Spacing.sm,
+        paddingVertical: 10,
         borderRadius: BorderRadius.small,
         borderWidth: 1,
         alignItems: 'center',
     },
     themeButtonText: {
+        fontSize: FontSizes.small,
+        fontWeight: 'bold',
+    },
+    modalOverlay: {
+        flex: 1,
+        justifyContent: 'flex-end',
+    },
+    modalContent: {
+        backgroundColor: 'white',
+        borderTopLeftRadius: 24,
+        borderTopRightRadius: 24,
+        padding: Spacing.lg,
+        height: '60%',
+    },
+    modalHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: Spacing.lg,
+    },
+    modalTitle: {
+        fontSize: FontSizes.heading3,
+        fontWeight: 'bold',
+    },
+    pickerItem: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        padding: Spacing.md,
+        borderRadius: 12,
+        marginBottom: Spacing.xs,
+    },
+    pickerItemName: {
         fontSize: FontSizes.body,
-        fontWeight: '500',
     },
     footer: {
         alignItems: 'center',
         paddingVertical: Spacing.xl,
+        marginTop: Spacing.lg,
     },
     footerText: {
         fontSize: FontSizes.caption,
         marginBottom: Spacing.xs,
+        opacity: 0.8,
     },
 });
+
