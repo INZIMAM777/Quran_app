@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { Audio } from 'expo-av';
+import { useAudioPlayer, useAudioPlayerStatus, createAudioPlayer, setAudioModeAsync } from 'expo-audio';
 import { getAudioUrl } from '../services/api';
 import { useSettings } from './SettingsContext';
 
@@ -15,20 +15,23 @@ export const useAudio = () => {
 
 export const AudioProvider = ({ children }) => {
     const { settings } = useSettings();
-    const [sound, setSound] = useState(null);
-    const [nextSound, setNextSound] = useState(null);
-    const [isPlaying, setIsPlaying] = useState(false);
+    // Initialize with a dummy player
+    const [player, setPlayer] = useState(() => createAudioPlayer(null));
+    const [nextPlayer, setNextPlayer] = useState(null);
     const [currentAyah, setCurrentAyah] = useState(null);
-    const [isLoading, setIsLoading] = useState(false);
 
     // Playlist state
     const [playlist, setPlaylist] = useState([]);
     const [currentIndex, setCurrentIndex] = useState(-1);
 
-    // Refs to avoid stale closures in audio callbacks
+    // Refs to avoid stale closures
     const playlistRef = useRef([]);
     const currentIndexRef = useRef(-1);
-    const nextSoundRef = useRef(null);
+    const nextPlayerRef = useRef(null);
+    const isAutoPlayingRef = useRef(false);
+
+    // Use hook to track player status
+    const status = useAudioPlayerStatus(player);
 
     useEffect(() => {
         playlistRef.current = playlist;
@@ -36,136 +39,170 @@ export const AudioProvider = ({ children }) => {
     }, [playlist, currentIndex]);
 
     useEffect(() => {
-        nextSoundRef.current = nextSound;
-    }, [nextSound]);
+        nextPlayerRef.current = nextPlayer;
+    }, [nextPlayer]);
 
-    // One-time audio config
+    // Handle playback finish for auto-play
     useEffect(() => {
-        Audio.setAudioModeAsync({
-            staysActiveInBackground: true,
-            playsInSilentModeIOS: true,
-            shouldDuckAndroid: true,
-            playThroughEarpieceAndroid: false,
-        });
-
-        return () => {
-            if (sound) sound.unloadAsync();
-            if (nextSound) nextSound.unloadAsync();
-        };
-    }, []);
-
-    const preloadNext = async (list, idx) => {
-        if (list.length > 0 && idx < list.length - 1) {
-            const nextAyah = list[idx + 1];
-            const url = getAudioUrl(nextAyah.number, settings.reciter);
-            try {
-                // Clear existing preload if any
-                if (nextSoundRef.current) {
-                    await nextSoundRef.current.unloadAsync();
-                }
-
-                const { sound: preloaded } = await Audio.Sound.createAsync(
-                    { uri: url },
-                    { shouldPlay: false },
-                    onPlaybackStatusUpdate
-                );
-                setNextSound(preloaded);
-            } catch (e) {
-                console.log('Preload error:', e);
-            }
-        }
-    };
-
-    const playSound = async (ayah, isAuto = false) => {
-        try {
-            if (!isAuto) setIsLoading(true);
-            setCurrentAyah(ayah);
-
-            // If we have a preloaded sound, use it immediately
-            if (isAuto && nextSoundRef.current) {
-                const preloaded = nextSoundRef.current;
-                if (sound) await sound.unloadAsync();
-
-                setSound(preloaded);
-                setNextSound(null);
-                await preloaded.playAsync();
-                setIsPlaying(true);
-            } else {
-                // Manual play or no preload available
-                if (sound) await sound.unloadAsync();
-                if (nextSound) await nextSound.unloadAsync();
-                setNextSound(null);
-
-                const url = getAudioUrl(ayah.number, settings.reciter);
-                const { sound: newSound } = await Audio.Sound.createAsync(
-                    { uri: url },
-                    { shouldPlay: true },
-                    onPlaybackStatusUpdate
-                );
-                setSound(newSound);
-                setIsPlaying(true);
-            }
-
-            // Immediately trigger preload for the NEXT one
-            const updatedList = playlistRef.current;
-            const updatedIdx = currentIndexRef.current;
-            preloadNext(updatedList, updatedIdx);
-
-        } catch (error) {
-            console.error('Playback error:', error);
-            setIsPlaying(false);
-        } finally {
-            setIsLoading(false);
-        }
-    };
-
-    const playAyah = async (ayah) => {
-        if (currentAyah?.number === ayah.number && sound) {
-            const status = await sound.getStatusAsync();
-            if (status.isPlaying) {
-                await sound.pauseAsync();
-                setIsPlaying(false);
-            } else {
-                await sound.playAsync();
-                setIsPlaying(true);
-            }
-            return;
-        }
-
-        setPlaylist([]);
-        setCurrentIndex(-1);
-        await playSound(ayah);
-    };
-
-    const playSurah = async (ayahs, startIndex = 0) => {
-        if (!ayahs || ayahs.length === 0) return;
-        setPlaylist(ayahs);
-        setCurrentIndex(startIndex);
-        await playSound(ayahs[startIndex]);
-    };
-
-    const stopAudio = async () => {
-        if (sound) await sound.stopAsync();
-        if (nextSound) await nextSound.unloadAsync();
-        setNextSound(null);
-        setIsPlaying(false);
-        setPlaylist([]);
-        setCurrentIndex(-1);
-    };
-
-    const onPlaybackStatusUpdate = (status) => {
-        if (status.didJustFinish) {
+        if (status.didJustFinish && !isAutoPlayingRef.current) {
+            isAutoPlayingRef.current = true;
             const list = playlistRef.current;
             const idx = currentIndexRef.current;
 
             if (list.length > 0 && idx < list.length - 1) {
                 const nextIdx = idx + 1;
                 setCurrentIndex(nextIdx);
-                // Trigger auto-play using preloaded sound
-                playSound(list[nextIdx], true);
+                const nextAyah = list[nextIdx];
+                playAyahFromList(nextAyah, true);
             } else {
-                setIsPlaying(false);
+                isAutoPlayingRef.current = false;
             }
+        }
+    }, [status.didJustFinish]);
+
+    useEffect(() => {
+        isAutoPlayingRef.current = false;
+    }, [currentAyah]);
+
+    // One-time audio config
+    useEffect(() => {
+        setAudioModeAsync({
+            playsInSilentModeIOS: true,
+            interruptionMode: 'doNotMix',
+            staysActiveInBackground: true,
+            shouldRouteThroughEarpieceAndroid: false,
+        }).catch(err => console.log('Audio mode config error:', err));
+
+        return () => {
+            if (player) player.remove();
+            if (nextPlayer) nextPlayer.remove();
+        };
+    }, []);
+
+    const preloadNext = (list, idx) => {
+        if (list.length > 0 && idx < list.length - 1) {
+            const nextAyah = list[idx + 1];
+            const url = getAudioUrl(nextAyah.number, settings.reciter);
+
+            if (nextPlayerRef.current) {
+                nextPlayerRef.current.remove();
+            }
+
+            const preloaded = createAudioPlayer(url);
+            setNextPlayer(preloaded);
+        }
+    };
+
+    const playAyahFromList = async (ayah, isAuto = false) => {
+        try {
+            setCurrentAyah(ayah);
+
+            if (isAuto && nextPlayerRef.current) {
+                const preloaded = nextPlayerRef.current;
+
+                if (player) player.remove();
+
+                setPlayer(preloaded);
+                setNextPlayer(null);
+                preloaded.play();
+            } else {
+                const url = getAudioUrl(ayah.number, settings.reciter);
+                let activePlayer = player;
+
+                if (player && status.isLoaded) {
+                    player.replace(url);
+                } else {
+                    if (player) player.remove();
+                    activePlayer = createAudioPlayer(url);
+                    setPlayer(activePlayer);
+                }
+
+                activePlayer.play();
+
+                if (nextPlayer) {
+                    nextPlayer.remove();
+                    setNextPlayer(null);
+                }
+            }
+
+            setTimeout(() => {
+                preloadNext(playlistRef.current, currentIndexRef.current);
+            }, 800);
+
+        } catch (error) {
+            console.error('Playback error:', error);
+            isAutoPlayingRef.current = false;
+        }
+    };
+
+    const playAyah = async (ayah) => {
+        if (currentAyah?.number === ayah.number && player) {
+            if (status.playing) {
+                player.pause();
+            } else {
+                player.play();
+            }
+            return;
+        }
+
+        setPlaylist([]);
+        setCurrentIndex(-1);
+        setCurrentAyah(ayah);
+
+        const url = getAudioUrl(ayah.number, settings.reciter);
+        let activePlayer = player;
+
+        if (player && status.isLoaded) {
+            player.replace(url);
+        } else {
+            if (player) player.remove();
+            activePlayer = createAudioPlayer(url);
+            setPlayer(activePlayer);
+        }
+        activePlayer.play();
+    };
+
+    const playSurah = async (ayahs, startIndex = 0) => {
+        if (!ayahs || ayahs.length === 0) return;
+        setPlaylist(ayahs);
+        setCurrentIndex(startIndex);
+
+        const ayah = ayahs[startIndex];
+        setCurrentAyah(ayah);
+
+        const url = getAudioUrl(ayah.number, settings.reciter);
+        let activePlayer = player;
+
+        if (player && status.isLoaded) {
+            player.replace(url);
+        } else {
+            if (player) player.remove();
+            activePlayer = createAudioPlayer(url);
+            setPlayer(activePlayer);
+        }
+        activePlayer.play();
+
+        setTimeout(() => {
+            preloadNext(ayahs, startIndex);
+        }, 1000);
+    };
+
+    const stopAudio = async () => {
+        try {
+            if (player) {
+                player.pause();
+                await player.seekTo(0);
+            }
+            if (nextPlayer) {
+                nextPlayer.remove();
+                setNextPlayer(null);
+            }
+        } catch (e) {
+            console.log('Stop error:', e);
+        } finally {
+            setPlaylist([]);
+            setCurrentIndex(-1);
+            setCurrentAyah(null);
         }
     };
 
@@ -173,9 +210,9 @@ export const AudioProvider = ({ children }) => {
         playAyah,
         playSurah,
         stopAudio,
-        isPlaying,
+        isPlaying: status.playing,
         currentAyah,
-        isLoading,
+        isLoading: status.isBuffering || !status.isLoaded,
         playlist,
         currentIndex,
     };

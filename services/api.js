@@ -67,13 +67,29 @@ export const getSurahWithTranslation = async (
         const [arabicSurah, translationSurah] = data.data;
 
         // Combine them into a single structure
-        const combinedAyahs = arabicSurah.ayahs.map((ayah, index) => ({
-            number: ayah.number,
-            numberInSurah: ayah.numberInSurah,
-            text: ayah.text,
-            translation: translationSurah.ayahs[index]?.text || '',
-            audio: getAudioUrl(ayah.number), // Add audio URL
-        }));
+        const combinedAyahs = arabicSurah.ayahs.map((ayah, index) => {
+            let cleanText = ayah.text;
+
+            // Remove Bismillah from the first Ayah of every Surah except Al-Fatiha (1) and At-Tawbah (9)
+            const sNum = Number(surahNumber);
+            if (ayah.numberInSurah === 1 && sNum !== 1 && sNum !== 9) {
+                const bismillahPrefix = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ";
+                if (cleanText.startsWith(bismillahPrefix)) {
+                    cleanText = cleanText.substring(bismillahPrefix.length);
+                } else if (cleanText.startsWith("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ")) {
+                    // Fallback for non-uthmani style if ever used
+                    cleanText = cleanText.substring("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ".length);
+                }
+            }
+
+            return {
+                number: ayah.number,
+                numberInSurah: ayah.numberInSurah,
+                text: cleanText,
+                translation: translationSurah.ayahs[index]?.text || '',
+                audio: getAudioUrl(ayah.number),
+            };
+        });
 
         return {
             number: arabicSurah.number,

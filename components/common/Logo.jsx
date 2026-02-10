@@ -1,48 +1,47 @@
 import React from 'react';
-import Svg, { Path, Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
+import Svg, { Path, Circle, Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 
-export default function Logo({ size = 100, color = '#4A7C59' }) {
+export default function Logo({ size = 100 }) {
     return (
-        <Svg width={size} height={size} viewBox="0 0 100 100" fill="none">
+        <Svg width={size} height={size} viewBox="0 0 1024 1024" fill="none">
             <Defs>
-                <LinearGradient id="grad" x1="0" y1="0" x2="1" y2="1">
-                    <Stop offset="0" stopColor={color} stopOpacity="1" />
-                    <Stop offset="1" stopColor="#064E3B" stopOpacity="1" />
+                <LinearGradient id="bgGrad" x1="0" y1="0" x2="1024" y2="1024">
+                    <Stop offset="0" stopColor="#064E3B" stopOpacity="1" />
+                    <Stop offset="1" stopColor="#065F46" stopOpacity="1" />
                 </LinearGradient>
-                <LinearGradient id="bookGrad" x1="0" y1="0" x2="0" y2="1">
+                <LinearGradient id="bookGrad" x1="512" y1="360" x2="512" y2="660">
                     <Stop offset="0" stopColor="#FFFFFF" stopOpacity="1" />
-                    <Stop offset="1" stopColor="#F0FDF4" stopOpacity="1" />
+                    <Stop offset="1" stopColor="#F3F4F6" stopOpacity="1" />
                 </LinearGradient>
             </Defs>
 
-            {/* Background Circle with Soft Shadow */}
-            <Circle cx="50" cy="50" r="48" fill="url(#grad)" />
+            {/* Background Rounded Rect */}
+            <Rect width="1024" height="1024" rx="220" fill="url(#bgGrad)" />
 
-            {/* Glossy Overlay */}
-            <Circle cx="50" cy="50" r="48" fill="white" fillOpacity="0.05" />
+            {/* Subtle Glow Ring */}
+            <Circle cx="512" cy="512" r="400" stroke="white" strokeOpacity="0.05" strokeWidth="2" />
 
-            {/* Refined Quran / Book Shape */}
+            {/* Quran / Book Shape */}
             <Path
-                d="M30 38C30 38 35 34 50 34C65 34 70 38 70 38V68C70 68 65 64 50 64C35 64 30 68 30 68V38Z"
+                d="M300 400C300 400 350 360 512 360C674 360 724 400 724 400V700C724 700 674 660 512 660C350 660 300 700 300 700V400Z"
                 fill="url(#bookGrad)"
             />
 
-            {/* Spine / Center Line */}
+            {/* Middle Spine */}
             <Path
-                d="M50 34V64"
-                stroke={color}
-                strokeWidth="1.2"
-                strokeLinecap="round"
-                opacity="0.3"
+                d="M512 360V660"
+                stroke="#064E3B"
+                strokeWidth="4"
+                strokeOpacity="0.2"
             />
 
-            {/* Elegant Accent (Crescent concept simplified) */}
+            {/* Accent Flow Line (Gold) */}
             <Path
-                d="M40 75C45 72 55 72 60 75"
+                d="M420 780C460 750 564 750 604 780"
                 stroke="#FDE68A"
-                strokeWidth="2.5"
+                strokeWidth="20"
                 strokeLinecap="round"
-                opacity="0.8"
+                opacity="0.9"
             />
         </Svg>
     );

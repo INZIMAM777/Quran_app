@@ -14,6 +14,7 @@ import BismillahHeader from '../../components/reading/BismillahHeader';
 import { Spacing } from '../../constants/Layout';
 import { FontSizes } from '../../constants/Fonts';
 import { useReadingProgress } from '../../hooks/useReadingProgress';
+import Logo from '../../components/common/Logo';
 
 export default function SurahReadingScreen() {
     const { id } = useLocalSearchParams();
@@ -94,6 +95,8 @@ export default function SurahReadingScreen() {
                 <Stack.Screen options={{ headerShown: false }} />
                 {renderHeader()}
                 <View style={styles.centerContent}>
+                    <Logo size={100} />
+                    <View style={{ height: Spacing.xl }} />
                     <ActivityIndicator size="large" color={colors.primary} />
                 </View>
             </SafeAreaView>

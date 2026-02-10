@@ -1,0 +1,17 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#064E3B"/>
+      <stop offset="1" stop-color="#065F46"/>
+    </linearGradient>
+    <linearGradient id="bookGrad" x1="512" y1="0" x2="512" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop stop-color="white"/>
+      <stop offset="1" stop-color="#F3F4F6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="220" fill="url(#bgGrad)"/>
+  <circle cx="512" cy="512" r="400" stroke="white" stroke-opacity="0.05" stroke-width="2"/>
+  <path d="M300 400C300 400 350 360 512 360C674 360 724 400 724 400V700C724 700 674 660 512 660C350 660 300 700 300 700V400Z" fill="url(#bookGrad)"/>
+  <path d="M512 360V660" stroke="#064E3B" stroke-width="4" stroke-opacity="0.2"/>
+  <path d="M420 780C460 750 564 750 604 780" stroke="#FDE68A" stroke-width="20" stroke-linecap="round"/>
+</svg>

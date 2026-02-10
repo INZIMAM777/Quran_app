@@ -77,6 +77,8 @@ export default function SurahListScreen() {
         return (
             <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
                 <View style={styles.centerContent}>
+                    <Logo size={120} />
+                    <View style={{ height: Spacing.xl }} />
                     <ActivityIndicator size="large" color={colors.primary} />
                     <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
                         Loading Quran...
