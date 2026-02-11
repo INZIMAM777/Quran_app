@@ -1,25 +1,128 @@
+import React, { useState, useEffect, useMemo, useRef, memo, useCallback } from 'react';
 import { View, Text, StyleSheet, ActivityIndicator, TouchableOpacity, Modal, FlatList, TextInput } from 'react-native';
-import { useState, useEffect, useMemo } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { PinchGestureHandler, State, GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { useLastRead } from '../../contexts/LastReadContext';
+import { useAudio } from '../../contexts/AudioContext';
 import { getSurahWithTranslation, getAllSurahs } from '../../services/api';
-import MushafView from '../../components/reading/MushafView';
 import { Spacing } from '../../constants/Layout';
-import { FontSizes } from '../../constants/Fonts';
+import { FontSizes, QURAN_FONTS } from '../../constants/Fonts';
+
+// Component to render a single Surah block within the list
+// Use memo to prevent re-renders of inactive Surahs during audio playback
+const SurahBlock = memo(({ item, fontSize, arabicFont, onAyahPress, currentAyahNumber }) => {
+    const { colors, isDark } = useTheme();
+
+    // Determine if this Surah contains the currently playing Ayah
+    const isSurahActive = currentAyahNumber && item.ayahs && item.ayahs.some(a => a.number === currentAyahNumber);
+
+    // Dynamic Colors
+    const bannerBg = isDark ? colors.surfaceVariant : '#e8f5e9';
+    const bannerBorder = isDark ? colors.primary : '#1b4332';
+    const bannerText = isDark ? colors.primary : '#1b4332';
+    const markerColor = isDark ? colors.accent : '#1b4332';
+
+    return (
+        <View style={styles.surahBlock}>
+            {/* Surah Header / Banner */}
+            <View style={styles.headerSection}>
+                <View style={[styles.surahBanner, { backgroundColor: bannerBg, borderColor: bannerBorder }]}>
+                    <View style={[styles.surahBannerInner, { borderColor: bannerBorder }]}>
+                        <Text style={[styles.surahBannerText, { color: bannerText, fontFamily: arabicFont }]}>
+                            سُورَةُ {item.name.replace('سُورَةُ ', '')}
+                        </Text>
+                        <Text style={[styles.surahBannerSub, { color: isDark ? colors.textSecondary : '#2d6a4f' }]}>
+                            {item.englishName} • {item.ayahs.length} Ayahs
+                        </Text>
+                    </View>
+                </View>
+
+                {/* Bismillah (skip for Surah 1 Al-Fatiha and Surah 9 At-Tawbah) */}
+                {item.number !== 1 && item.number !== 9 && (
+                    <Text style={[styles.bismillahText, { fontSize: fontSize * 0.9, color: colors.textPrimary, fontFamily: arabicFont }]}>
+                        بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
+                    </Text>
+                )}
+            </View>
+
+            {/* Ayahs Text Paragraph */}
+            <View style={styles.textContainer}>
+                {/* Use a single Text node for continuous flow */}
+                <Text style={[styles.arabicText, {
+                    fontSize,
+                    lineHeight: fontSize * ((QURAN_FONTS.find(f => f.id === arabicFont) || QURAN_FONTS[0]).lineHeightMultiplier),
+                    textAlign: 'justify',
+                    fontFamily: arabicFont,
+                    color: colors.textPrimary
+                }]}>
+                    {item.ayahs.map((ayah) => {
+                        const isPlaying = isSurahActive && currentAyahNumber === ayah.number;
+
+                        return (
+                            <Text
+                                key={ayah.number.toString()}
+                                style={{
+                                    color: isPlaying ? colors.primary : colors.textPrimary,
+                                }}
+                                onPress={() => onAyahPress(ayah)}
+                            >
+                                {ayah.text}
+                                <Text style={{ color: markerColor, fontSize: fontSize * 0.75 }}>
+                                    {/* Small marker with extra spacing */}
+                                    {'\u00A0'}{'\u06DD'}{ayah.numberInSurah.toLocaleString('ar-EG')}{' '}{'\u00A0'}
+                                </Text>
+                            </Text>
+                        );
+                    })}
+                </Text>
+            </View>
+
+            {/* Separator spacing */}
+            <View style={{ height: 30 }} />
+        </View>
+    );
+}, (prevProps, nextProps) => {
+    // Custom comparison for React.memo
+    if (prevProps.fontSize !== nextProps.fontSize) return false;
+    if (prevProps.arabicFont !== nextProps.arabicFont) return false;
+    if (prevProps.item.number !== nextProps.item.number) return false;
+
+    // Audio Highlighting Optimization
+    const wasActive = prevProps.currentAyahNumber && prevProps.item.ayahs.some(a => a.number === prevProps.currentAyahNumber);
+    const isActive = nextProps.currentAyahNumber && nextProps.item.ayahs.some(a => a.number === nextProps.currentAyahNumber);
+
+    if (!wasActive && !isActive) return true;
+    if (wasActive !== isActive) return false;
+    if (wasActive && isActive && prevProps.currentAyahNumber !== nextProps.currentAyahNumber) return false;
+
+    return true;
+});
 
 export default function MushafScreen() {
-    const { colors } = useTheme();
+    const { colors, isDark } = useTheme();
     const { settings, updateSetting } = useSettings();
     const { lastRead, saveLastRead } = useLastRead();
-    const [surah, setSurah] = useState(null);
-    const [allSurahs, setAllSurahs] = useState([]);
+    const { playAyah, stopAudio, isPlaying, currentAyah } = useAudio();
+
+    // Data State
+    const [surahList, setSurahList] = useState([]); // List of Surah Objects
+    const [allSurahs, setAllSurahs] = useState([]); // For picker
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [loadingMore, setLoadingMore] = useState(false);
     const [showPicker, setShowPicker] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
+    const [error, setError] = useState(null);
+
+    // Zoom State
+    const baseFontSize = useRef(settings.fontSize || 32);
+    const [localFontSize, setLocalFontSize] = useState(settings.fontSize || 32);
+
+    // Refs
+    const highestLoadedSurah = useRef(0);
+    const flatListRef = useRef(null);
 
     useEffect(() => {
         loadInitialData();
@@ -32,13 +135,88 @@ export default function MushafScreen() {
             setAllSurahs(list);
 
             const initialSurahNum = lastRead?.surahNumber || 1;
-            await loadSurah(initialSurahNum);
+            await loadSurah(initialSurahNum, true);
         } catch (err) {
             setError('Failed to load initial data.');
         } finally {
             setLoading(false);
         }
     };
+
+    const loadSurah = async (number, reset = false) => {
+        try {
+            if (reset) {
+                setLoading(true);
+            }
+            setError(null);
+
+            const data = await getSurahWithTranslation(number);
+
+            if (reset) {
+                setSurahList([data]);
+                highestLoadedSurah.current = data.number;
+            } else {
+                setSurahList(prev => [...prev, data]);
+                highestLoadedSurah.current = data.number;
+            }
+
+            if (reset && (!lastRead || lastRead.surahNumber !== number)) {
+                saveLastRead(data.number, data.englishName, 1);
+            }
+        } catch (err) {
+            setError('Failed to load Surah.');
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const loadNextSurah = async () => {
+        if (loadingMore || highestLoadedSurah.current >= 114) return;
+
+        try {
+            setLoadingMore(true);
+            const nextId = highestLoadedSurah.current + 1;
+            const data = await getSurahWithTranslation(nextId);
+
+            setSurahList(prev => [...prev, data]);
+            highestLoadedSurah.current = nextId;
+        } catch (err) {
+            console.error("Error loading next surah:", err);
+        } finally {
+            setLoadingMore(false);
+        }
+    };
+
+    const handleJumpToSurah = (surahNumber) => {
+        loadSurah(surahNumber, true);
+        setShowPicker(false);
+    }
+
+    const onPinchGestureEvent = (event) => {
+        const scale = event.nativeEvent.scale;
+        let newSize = baseFontSize.current * scale;
+        if (newSize < 20) newSize = 20;
+        if (newSize > 80) newSize = 80;
+        setLocalFontSize(newSize);
+    };
+
+    const onPinchHandlerStateChange = (event) => {
+        if (event.nativeEvent.oldState === State.ACTIVE) {
+            baseFontSize.current = localFontSize;
+            updateSetting('fontSize', localFontSize);
+        }
+    };
+
+    // Tap Logic: Tap to Play, Tap again to Stop (Cancel)
+    const handleAyahPress = useCallback((ayah) => {
+        if (currentAyah && currentAyah.number === ayah.number) {
+            stopAudio();
+        } else {
+            saveLastRead(ayah.surahNumber || highestLoadedSurah.current, 'Quran', ayah.numberInSurah);
+            playAyah(ayah);
+        }
+    }, [saveLastRead, playAyah, stopAudio, currentAyah]);
 
     const filteredSurahs = useMemo(() => {
         return allSurahs.filter(s =>
@@ -47,63 +225,27 @@ export default function MushafScreen() {
         );
     }, [allSurahs, searchQuery]);
 
-    const loadSurah = async (number) => {
-        try {
-            setLoading(true);
-            setError(null);
-            const data = await getSurahWithTranslation(number);
-            setSurah(data);
-            if (!lastRead || lastRead.surahNumber !== number) {
-                saveLastRead(data.number, data.englishName, 1);
-            }
-        } catch (err) {
-            setError('Failed to load Mushaf. Please check your connection.');
-            console.error(err);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    const handleNextSurah = () => {
-        if (surah && surah.number < 114) {
-            loadSurah(surah.number + 1);
-        }
-    };
-
-    const handlePrevSurah = () => {
-        if (surah && surah.number > 1) {
-            loadSurah(surah.number - 1);
-        }
-    };
-
-    const handleAyahPress = (ayah) => {
-        saveLastRead(surah.number, surah.englishName, ayah.numberInSurah);
-    };
-
-    const renderSurahItem = ({ item }) => (
+    const renderPickerItem = ({ item }) => (
         <TouchableOpacity
             style={[
                 styles.pickerItem,
                 {
-                    backgroundColor: surah?.number === item.number ? colors.primary + '10' : 'transparent',
-                    borderLeftColor: surah?.number === item.number ? colors.primary : 'transparent'
+                    backgroundColor: surahList[0]?.number === item.number ? colors.primary + '10' : 'transparent',
+                    borderLeftColor: surahList[0]?.number === item.number ? colors.primary : 'transparent'
                 }
             ]}
-            onPress={() => {
-                loadSurah(item.number);
-                setShowPicker(false);
-            }}
+            onPress={() => handleJumpToSurah(item.number)}
         >
             <Text style={[styles.pickerItemNumber, { color: colors.textSecondary }]}>{item.number}</Text>
             <View style={{ flex: 1, marginHorizontal: 12 }}>
                 <Text style={[styles.pickerItemName, { color: colors.textPrimary }]}>{item.englishName}</Text>
                 <Text style={[styles.pickerItemSub, { color: colors.textTertiary }]}>{item.englishNameTranslation}</Text>
             </View>
-            <Text style={[styles.pickerItemArabic, { color: colors.primary }]}>{item.name}</Text>
+            <Text style={[styles.pickerItemArabic, { color: colors.primary, fontFamily: settings.arabicFont }]}>{item.name}</Text>
         </TouchableOpacity>
     );
 
-    if (loading && !surah) {
+    if (loading && surahList.length === 0) {
         return (
             <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
                 <View style={styles.centerContent}>
@@ -113,91 +255,122 @@ export default function MushafScreen() {
         );
     }
 
+    // Dynamic Frame Colors
+    const frameOuterBg = isDark ? colors.background : '#f1f8e9';
+    const frameOuterBorder = isDark ? colors.primaryDark : '#1b4332';
+    const frameInnerBorder = isDark ? colors.primary : '#2d6a4f';
+    const frameInnerBg = isDark ? colors.surface : '#fff'; // Inner content background
+
     return (
-        <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-            <View style={[styles.header, { borderBottomColor: colors.border }]}>
-                <TouchableOpacity onPress={handlePrevSurah} disabled={surah?.number === 1} style={styles.navIcon}>
-                    <Ionicons name="chevron-back" size={24} color={surah?.number === 1 ? colors.textTertiary : colors.primary} />
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                    style={styles.headerTitleContainer}
-                    onPress={() => setShowPicker(true)}
-                >
-                    <View style={styles.headerTitleRow}>
-                        <Text style={[styles.headerTitleArabic, { color: colors.textPrimary }]}>
-                            {surah?.name}
-                        </Text>
-                        <Ionicons name="chevron-down" size={16} color={colors.primary} style={{ marginLeft: 4 }} />
-                    </View>
-                    <Text style={[styles.headerTitleSub, { color: colors.textSecondary }]}>
-                        {surah?.englishName} • {surah?.number} of 114
-                    </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity onPress={handleNextSurah} disabled={surah?.number === 114} style={styles.navIcon}>
-                    <Ionicons name="chevron-forward" size={24} color={surah?.number === 114 ? colors.textTertiary : colors.primary} />
-                </TouchableOpacity>
-            </View>
-
-            {/* Surah Picker Modal */}
-            <Modal
-                visible={showPicker}
-                animationType="slide"
-                transparent={true}
-                onRequestClose={() => setShowPicker(false)}
-            >
-                <View style={[styles.modalOverlay, { backgroundColor: colors.textPrimary + '40' }]}>
-                    <View style={[styles.modalContent, { backgroundColor: colors.background }]}>
-                        <View style={styles.modalHeader}>
-                            <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Read Al-Quran</Text>
-                            <TouchableOpacity onPress={() => setShowPicker(false)}>
-                                <Ionicons name="close" size={28} color={colors.textPrimary} />
-                            </TouchableOpacity>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+            <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
+                {/* Header Bar */}
+                <View style={[styles.header, { borderBottomColor: colors.border, backgroundColor: colors.surface }]}>
+                    <TouchableOpacity
+                        style={styles.headerTitleContainer}
+                        onPress={() => setShowPicker(true)}
+                    >
+                        <View style={styles.headerTitleRow}>
+                            <Text style={[styles.headerTitleArabic, { color: colors.textPrimary, fontFamily: settings.arabicFont }]}>
+                                {surahList[0]?.name || 'Al-Quran'}
+                            </Text>
+                            <Ionicons name="caret-down" size={16} color={colors.primary} style={{ marginLeft: 6 }} />
                         </View>
-
-                        <View style={[styles.searchContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-                            <Ionicons name="search" size={20} color={colors.textTertiary} />
-                            <TextInput
-                                style={[styles.searchInput, { color: colors.textPrimary }]}
-                                placeholder="Search Surah..."
-                                placeholderTextColor={colors.textTertiary}
-                                value={searchQuery}
-                                onChangeText={setSearchQuery}
-                            />
-                        </View>
-
-                        <FlatList
-                            data={filteredSurahs}
-                            renderItem={renderSurahItem}
-                            keyExtractor={item => item.number.toString()}
-                            contentContainerStyle={{ paddingBottom: 20 }}
-                        />
-                    </View>
-                </View>
-            </Modal>
-
-            {surah && (
-                <View style={{ flex: 1 }}>
-                    <MushafView
-                        surah={surah}
-                        onAyahPress={handleAyahPress}
-                        currentAyahNumber={lastRead?.surahNumber === surah.number ? lastRead.ayahNumber : -1}
-                        fontSize={settings.fontSize}
-                        onFontSizeChange={(newSize) => updateSetting('fontSize', newSize)}
-                    />
-                </View>
-            )}
-
-            {error && (
-                <View style={styles.errorContainer}>
-                    <Text style={{ color: colors.error }}>{error}</Text>
-                    <TouchableOpacity onPress={() => loadSurah(surah?.number || 1)} style={styles.retryButton}>
-                        <Text style={{ color: colors.primary }}>Retry</Text>
+                        {surahList[0] && (
+                            <Text style={[styles.headerTitleSub, { color: colors.textSecondary }]}>
+                                {surahList[0].englishName} • Continuous Reading
+                            </Text>
+                        )}
                     </TouchableOpacity>
                 </View>
-            )}
-        </SafeAreaView>
+
+                {/* Content Area with Madani Frame */}
+                <PinchGestureHandler
+                    onGestureEvent={onPinchGestureEvent}
+                    onHandlerStateChange={onPinchHandlerStateChange}
+                >
+                    <View style={{ flex: 1, padding: 4 }}>
+                        {/* Madani Green Frame Wrapper */}
+                        <View style={[styles.frameOuter, { backgroundColor: frameOuterBg, borderColor: frameOuterBorder }]}>
+                            <View style={[styles.frameInner, { backgroundColor: frameInnerBg, borderColor: frameInnerBorder }]}>
+                                <View style={styles.contentArea}>
+                                    {/* Corners - Tinted with Border Color */}
+                                    <View style={[styles.cornerDecor, styles.cornerTL, { borderColor: frameOuterBorder }]} />
+                                    <View style={[styles.cornerDecor, styles.cornerTR, { borderColor: frameOuterBorder }]} />
+                                    <View style={[styles.cornerDecor, styles.cornerBL, { borderColor: frameOuterBorder }]} />
+                                    <View style={[styles.cornerDecor, styles.cornerBR, { borderColor: frameOuterBorder }]} />
+
+                                    <FlatList
+                                        ref={flatListRef}
+                                        data={surahList}
+                                        renderItem={({ item }) => (
+                                            <SurahBlock
+                                                item={item}
+                                                fontSize={localFontSize}
+                                                arabicFont={settings.arabicFont}
+                                                onAyahPress={handleAyahPress}
+                                                currentAyahNumber={currentAyah?.number}
+                                            />
+                                        )}
+                                        keyExtractor={item => item.number.toString()}
+                                        contentContainerStyle={styles.listContent}
+                                        showsVerticalScrollIndicator={false}
+                                        onEndReached={loadNextSurah}
+                                        onEndReachedThreshold={0.5}
+                                        initialNumToRender={2}
+                                        maxToRenderPerBatch={2}
+                                        windowSize={3}
+                                        removeClippedSubviews={true}
+                                        ListFooterComponent={() => loadingMore ? (
+                                            <ActivityIndicator color={colors.primary} style={{ padding: 20 }} />
+                                        ) : <View style={{ height: 40 }} />}
+                                    />
+                                </View>
+                            </View>
+                        </View>
+                    </View>
+                </PinchGestureHandler>
+
+                {/* Surah Picker Modal */}
+                <Modal
+                    visible={showPicker}
+                    animationType="slide"
+                    transparent={true}
+                    onRequestClose={() => setShowPicker(false)}
+                >
+                    <View style={[styles.modalOverlay, { backgroundColor: 'rgba(0,0,0,0.7)' }]}>
+                        <View style={[styles.modalContent, { backgroundColor: colors.background }]}>
+                            <View style={styles.modalHeader}>
+                                <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Select Surah</Text>
+                                <TouchableOpacity onPress={() => setShowPicker(false)}>
+                                    <Ionicons name="close" size={28} color={colors.textPrimary} />
+                                </TouchableOpacity>
+                            </View>
+
+                            <View style={[styles.searchContainer, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+                                <Ionicons name="search" size={20} color={colors.textTertiary} />
+                                <TextInput
+                                    style={[styles.searchInput, { color: colors.textPrimary }]}
+                                    placeholder="Search by name..."
+                                    placeholderTextColor={colors.textTertiary}
+                                    value={searchQuery}
+                                    onChangeText={setSearchQuery}
+                                />
+                            </View>
+
+                            <FlatList
+                                data={filteredSurahs}
+                                renderItem={renderPickerItem}
+                                keyExtractor={item => item.number.toString()}
+                                contentContainerStyle={{ paddingBottom: 20 }}
+                                showsVerticalScrollIndicator={false}
+                            />
+                        </View>
+                    </View>
+                </Modal>
+
+            </SafeAreaView>
+        </GestureHandlerRootView>
     );
 }
 
@@ -206,54 +379,120 @@ const styles = StyleSheet.create({
         flex: 1,
     },
     header: {
-        flexDirection: 'row',
+        height: 60,
+        justifyContent: 'center',
         alignItems: 'center',
-        justifyContent: 'space-between',
-        paddingHorizontal: Spacing.sm,
-        paddingVertical: Spacing.sm,
         borderBottomWidth: 1,
-        height: 75,
     },
     headerTitleContainer: {
         alignItems: 'center',
-    },
-    headerTitleArabic: {
-        fontSize: FontSizes.heading2,
-        fontWeight: 'bold',
-    },
-    headerTitleSub: {
-        fontSize: 12,
     },
     headerTitleRow: {
         flexDirection: 'row',
         alignItems: 'center',
     },
-    navIcon: {
-        padding: Spacing.sm,
+    headerTitleArabic: {
+        fontSize: 22,
+        fontFamily: 'IndoPak',
+    },
+    headerTitleSub: {
+        fontSize: 12,
+    },
+    frameOuter: {
+        flex: 1,
+        borderWidth: 6,
+        borderRadius: 4,
+        padding: 3,
+    },
+    frameInner: {
+        flex: 1,
+        borderWidth: 2,
+        borderStyle: 'dashed',
+        borderRadius: 2,
+    },
+    contentArea: {
+        flex: 1,
+        paddingHorizontal: 2,
+        paddingTop: 10,
+        position: 'relative',
+    },
+    cornerDecor: {
+        position: 'absolute',
+        width: 25,
+        height: 25,
+        borderWidth: 4,
+        zIndex: 10,
+    },
+    cornerTL: { top: -2, left: -2, borderRightWidth: 0, borderBottomWidth: 0 },
+    cornerTR: { top: -2, right: -2, borderLeftWidth: 0, borderBottomWidth: 0 },
+    cornerBL: { bottom: -2, left: -2, borderRightWidth: 0, borderTopWidth: 0 },
+    cornerBR: { bottom: -2, right: -2, borderLeftWidth: 0, borderTopWidth: 0 },
+
+    surahBlock: {
+        marginBottom: 20,
+    },
+    headerSection: {
+        marginBottom: 15,
+        marginTop: 5,
+        alignItems: 'center',
+        paddingHorizontal: 10,
+    },
+    surahBanner: {
+        width: '100%',
+        borderWidth: 1,
+        marginBottom: 10,
+        padding: 3,
+    },
+    surahBannerInner: {
+        borderWidth: 1,
+        borderStyle: 'dashed',
+        paddingVertical: 8,
+        alignItems: 'center',
+        // backgroundColor matches frameInner usually, or transparent
+    },
+    surahBannerText: {
+        fontFamily: 'IndoPak',
+        fontSize: 22,
+    },
+    surahBannerSub: {
+        fontSize: 12,
+        marginTop: 2,
+        fontWeight: '600',
+    },
+    bismillahText: {
+        fontFamily: 'IndoPak',
+        textAlign: 'center',
+        marginTop: 5,
+        marginBottom: 5,
+    },
+    textContainer: {
+        paddingHorizontal: 12,
+        direction: 'rtl',
+    },
+    arabicText: {
+        textAlign: 'center',
+        writingDirection: 'rtl',
+        fontFamily: 'IndoPak',
     },
     modalOverlay: {
         flex: 1,
         justifyContent: 'flex-end',
     },
     modalContent: {
-        height: '80%',
+        height: '75%',
         borderTopLeftRadius: 24,
         borderTopRightRadius: 24,
         padding: Spacing.lg,
-        elevation: 10,
-        shadowColor: '#000',
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.1,
-        shadowRadius: 10,
+        elevation: 20,
     },
     modalHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: Spacing.lg,
+        marginBottom: Spacing.md,
     },
     modalTitle: {
-        fontSize: FontSizes.heading2,
+        fontSize: 20,
         fontWeight: 'bold',
     },
     searchContainer: {
@@ -262,57 +501,44 @@ const styles = StyleSheet.create({
         paddingHorizontal: Spacing.md,
         borderRadius: 12,
         borderWidth: 1,
-        height: 50,
-        marginBottom: Spacing.lg,
+        height: 48,
+        marginBottom: Spacing.md,
     },
     searchInput: {
         flex: 1,
         marginLeft: 10,
-        fontSize: FontSizes.body,
+        fontSize: 16,
     },
     pickerItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: Spacing.md,
-        paddingHorizontal: Spacing.sm,
+        paddingVertical: 12,
+        paddingHorizontal: 8,
         borderLeftWidth: 4,
-        marginBottom: 8,
-        borderRadius: 8,
+        marginBottom: 6,
+        borderRadius: 6,
     },
     pickerItemNumber: {
         width: 30,
-        fontSize: FontSizes.body,
         fontWeight: '600',
     },
     pickerItemName: {
-        fontSize: FontSizes.bodyLarge,
+        fontSize: 16,
         fontWeight: 'bold',
     },
     pickerItemSub: {
-        fontSize: FontSizes.caption,
+        fontSize: 12,
     },
     pickerItemArabic: {
-        fontSize: FontSizes.heading3,
-        fontWeight: 'bold',
+        fontSize: 20,
+        fontFamily: 'IndoPak',
     },
     centerContent: {
-        // ... existing centerContent styles ...
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
     },
-    errorContainer: {
-        position: 'absolute',
-        bottom: 20,
-        left: 20,
-        right: 20,
-        backgroundColor: 'rgba(255,255,255,0.9)',
-        padding: 15,
-        borderRadius: 10,
-        alignItems: 'center',
-        elevation: 5,
-    },
-    retryButton: {
-        marginTop: 10,
+    listContent: {
+        paddingBottom: 40,
     },
 });

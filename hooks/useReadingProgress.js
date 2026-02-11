@@ -11,6 +11,19 @@ export const useReadingProgress = (surah) => {
     const lastSavedAyah = useRef(0);
     const saveTimer = useRef(null);
 
+    // Refs for stable callback access to prevent onViewableItemsChanged from changing
+    // This is crucial for FlatList which forbids changing this prop on the fly
+    const surahRef = useRef(surah);
+    const saveLastReadRef = useRef(saveLastRead);
+
+    useEffect(() => {
+        surahRef.current = surah;
+    }, [surah]);
+
+    useEffect(() => {
+        saveLastReadRef.current = saveLastRead;
+    }, [saveLastRead]);
+
     // Function to scroll to specific ayah index
     const scrollToAyah = useCallback((index, animated = true) => {
         if (flatListRef.current && index >= 0) {
@@ -33,27 +46,33 @@ export const useReadingProgress = (surah) => {
         }
     }, [surah?.number]); // Only trigger on surah change
 
-    // Debounced save to reduce AsyncStorage writes
-    const debouncedSave = useCallback((surahNum, englishName, ayahNum) => {
-        if (saveTimer.current) clearTimeout(saveTimer.current);
-
-        saveTimer.current = setTimeout(() => {
-            saveLastRead(surahNum, englishName, ayahNum);
-        }, 1000); // Wait 1 second of stillness before saving
-    }, [saveLastRead]);
-
-    // Listener for scrolling to update current ayah progress
+    // Stable listener for scrolling to update current ayah progress
+    // Dependencies removed to prevent recreation (FlatList requires this to be stable)
     const onViewableItemsChanged = useCallback(({ viewableItems }) => {
-        if (viewableItems.length > 0 && surah) {
+        const currentSurah = surahRef.current;
+
+        if (viewableItems.length > 0 && currentSurah) {
             const firstVisibleItem = viewableItems[0].item;
             const currentAyahNum = firstVisibleItem.numberInSurah;
 
             if (currentAyahNum !== lastSavedAyah.current) {
                 lastSavedAyah.current = currentAyahNum;
-                debouncedSave(surah.number, surah.englishName, currentAyahNum);
+
+                // Debounced save logic
+                if (saveTimer.current) clearTimeout(saveTimer.current);
+
+                saveTimer.current = setTimeout(() => {
+                    if (saveLastReadRef.current) {
+                        saveLastReadRef.current(
+                            currentSurah.number,
+                            currentSurah.englishName,
+                            currentAyahNum
+                        );
+                    }
+                }, 1000); // Wait 1 second of stillness before saving
             }
         }
-    }, [surah, debouncedSave]);
+    }, []);
 
     const viewabilityConfig = useRef({
         itemVisiblePercentThreshold: 50,

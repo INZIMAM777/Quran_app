@@ -1,0 +1,867 @@
+{
+    "lessons": [
+        {
+            "id": 1,
+            "title": "Lesson 1: The Alphabet",
+            "subtitle": "Huroof Al-Mufradat",
+            "description": "Learn the individual Arabic letters with their basic pronunciation.",
+            "content": [
+                {
+                    "id": "l1_1",
+                    "text": "ا",
+                    "roman": "Alif"
+                },
+                {
+                    "id": "l1_2",
+                    "text": "ب",
+                    "roman": "Ba"
+                },
+                {
+                    "id": "l1_3",
+                    "text": "ت",
+                    "roman": "Ta"
+                },
+                {
+                    "id": "l1_4",
+                    "text": "ث",
+                    "roman": "Tha"
+                },
+                {
+                    "id": "l1_5",
+                    "text": "ج",
+                    "roman": "Jeem"
+                },
+                {
+                    "id": "l1_6",
+                    "text": "ح",
+                    "roman": "Haa"
+                },
+                {
+                    "id": "l1_7",
+                    "text": "خ",
+                    "roman": "Khaa"
+                },
+                {
+                    "id": "l1_8",
+                    "text": "د",
+                    "roman": "Daal"
+                },
+                {
+                    "id": "l1_9",
+                    "text": "ذ",
+                    "roman": "Thaal"
+                },
+                {
+                    "id": "l1_10",
+                    "text": "ر",
+                    "roman": "Raa"
+                },
+                {
+                    "id": "l1_11",
+                    "text": "ز",
+                    "roman": "Zaa"
+                },
+                {
+                    "id": "l1_12",
+                    "text": "س",
+                    "roman": "Seen"
+                },
+                {
+                    "id": "l1_13",
+                    "text": "ش",
+                    "roman": "Sheen"
+                },
+                {
+                    "id": "l1_14",
+                    "text": "ص",
+                    "roman": "Saad"
+                },
+                {
+                    "id": "l1_15",
+                    "text": "ض",
+                    "roman": "Daad"
+                },
+                {
+                    "id": "l1_16",
+                    "text": "ط",
+                    "roman": "Taa"
+                },
+                {
+                    "id": "l1_17",
+                    "text": "ظ",
+                    "roman": "Thaa"
+                },
+                {
+                    "id": "l1_18",
+                    "text": "ع",
+                    "roman": "Ayn"
+                },
+                {
+                    "id": "l1_19",
+                    "text": "غ",
+                    "roman": "Ghayn"
+                },
+                {
+                    "id": "l1_20",
+                    "text": "ف",
+                    "roman": "Fa"
+                },
+                {
+                    "id": "l1_21",
+                    "text": "ق",
+                    "roman": "Qaaf"
+                },
+                {
+                    "id": "l1_22",
+                    "text": "ك",
+                    "roman": "Kaaf"
+                },
+                {
+                    "id": "l1_23",
+                    "text": "ل",
+                    "roman": "Laam"
+                },
+                {
+                    "id": "l1_24",
+                    "text": "م",
+                    "roman": "Meem"
+                },
+                {
+                    "id": "l1_25",
+                    "text": "ن",
+                    "roman": "Noon"
+                },
+                {
+                    "id": "l1_26",
+                    "text": "و",
+                    "roman": "Waw"
+                },
+                {
+                    "id": "l1_27",
+                    "text": "ه",
+                    "roman": "Ha"
+                },
+                {
+                    "id": "l1_28",
+                    "text": "ء",
+                    "roman": "Hamza"
+                },
+                {
+                    "id": "l1_29",
+                    "text": "ي",
+                    "roman": "Ya"
+                }
+            ]
+        },
+        {
+            "id": 2,
+            "title": "Lesson 2: Compounds",
+            "subtitle": "Huroof Al-Murakkabah",
+            "description": "Recognizing letters when they are joined together.",
+            "content": [
+                {
+                    "id": "l2_1",
+                    "text": "لا",
+                    "roman": "Laam-Alif"
+                },
+                {
+                    "id": "l2_2",
+                    "text": "بـا",
+                    "roman": "Ba-Alif"
+                },
+                {
+                    "id": "l2_3",
+                    "text": "نـا",
+                    "roman": "Noon-Alif"
+                },
+                {
+                    "id": "l2_4",
+                    "text": "تـا",
+                    "roman": "Ta-Alif"
+                },
+                {
+                    "id": "l2_5",
+                    "text": "يـا",
+                    "roman": "Ya-Alif"
+                },
+                {
+                    "id": "l2_6",
+                    "text": "ثـا",
+                    "roman": "Tha-Alif"
+                },
+                {
+                    "id": "l2_7",
+                    "text": "بـخ",
+                    "roman": "Ba-Khaa"
+                },
+                {
+                    "id": "l2_8",
+                    "text": "تـج",
+                    "roman": "Ta-Jeem"
+                },
+                {
+                    "id": "l2_9",
+                    "text": "يـد",
+                    "roman": "Ya-Daal"
+                },
+                {
+                    "id": "l2_10",
+                    "text": "نـع",
+                    "roman": "Noon-Ayn"
+                },
+                {
+                    "id": "l2_11",
+                    "text": "يـه",
+                    "roman": "Ya-Ha"
+                },
+                {
+                    "id": "l2_12",
+                    "text": "بـلـب",
+                    "roman": "Ba-Lam-Ba"
+                },
+                {
+                    "id": "l2_13",
+                    "text": "نـلـن",
+                    "roman": "Noon-Lam-Noon"
+                },
+                {
+                    "id": "l2_14",
+                    "text": "تـلـت",
+                    "roman": "Ta-Lam-Ta"
+                },
+                {
+                    "id": "l2_15",
+                    "text": "بـكـت",
+                    "roman": "Ba-Kaf-Ta"
+                }
+            ]
+        },
+        {
+            "id": 3,
+            "title": "Lesson 3: Harakaat",
+            "subtitle": "Fatha, Kasra, Damma",
+            "description": "Short vowels movements.",
+            "content": [
+                {
+                    "id": "l3_1",
+                    "text": "أَ",
+                    "roman": "Hamza-Fatha"
+                },
+                {
+                    "id": "l3_2",
+                    "text": "بَ",
+                    "roman": "Ba-Fatha"
+                },
+                {
+                    "id": "l3_3",
+                    "text": "تَ",
+                    "roman": "Ta-Fatha"
+                },
+                {
+                    "id": "l3_4",
+                    "text": "أِ",
+                    "roman": "Hamza-Kasra"
+                },
+                {
+                    "id": "l3_5",
+                    "text": "بِ",
+                    "roman": "Ba-Kasra"
+                },
+                {
+                    "id": "l3_6",
+                    "text": "تِ",
+                    "roman": "Ta-Kasra"
+                },
+                {
+                    "id": "l3_7",
+                    "text": "أُ",
+                    "roman": "Hamza-Damma"
+                },
+                {
+                    "id": "l3_8",
+                    "text": "بُ",
+                    "roman": "Ba-Damma"
+                },
+                {
+                    "id": "l3_9",
+                    "text": "تُ",
+                    "roman": "Ta-Damma"
+                },
+                {
+                    "id": "l3_10",
+                    "text": "جَ",
+                    "roman": "Jeem-Fatha"
+                },
+                {
+                    "id": "l3_11",
+                    "text": "جِ",
+                    "roman": "Jeem-Kasra"
+                },
+                {
+                    "id": "l3_12",
+                    "text": "جُ",
+                    "roman": "Jeem-Damma"
+                }
+            ]
+        },
+        {
+            "id": 4,
+            "title": "Lesson 4: Tanween",
+            "subtitle": "Double Vowels",
+            "description": "Double Fatha, Double Kasra, Double Damma.",
+            "content": [
+                {
+                    "id": "l4_1",
+                    "text": "بً",
+                    "roman": "Ban"
+                },
+                {
+                    "id": "l4_2",
+                    "text": "تً",
+                    "roman": "Tan"
+                },
+                {
+                    "id": "l4_3",
+                    "text": "ثً",
+                    "roman": "Than"
+                },
+                {
+                    "id": "l4_4",
+                    "text": "بٍ",
+                    "roman": "Bin"
+                },
+                {
+                    "id": "l4_5",
+                    "text": "تٍ",
+                    "roman": "Tin"
+                },
+                {
+                    "id": "l4_6",
+                    "text": "ثٍ",
+                    "roman": "Thin"
+                },
+                {
+                    "id": "l4_7",
+                    "text": "بٌ",
+                    "roman": "Bun"
+                },
+                {
+                    "id": "l4_8",
+                    "text": "تٌ",
+                    "roman": "Tun"
+                },
+                {
+                    "id": "l4_9",
+                    "text": "ثٌ",
+                    "roman": "Thun"
+                },
+                {
+                    "id": "l4_10",
+                    "text": "جً",
+                    "roman": "Jan"
+                },
+                {
+                    "id": "l4_11",
+                    "text": "جٍ",
+                    "roman": "Jin"
+                },
+                {
+                    "id": "l4_12",
+                    "text": "جٌ",
+                    "roman": "Jun"
+                }
+            ]
+        },
+        {
+            "id": 5,
+            "title": "Lesson 5: Sukoon",
+            "subtitle": "Jazm",
+            "description": "Connecting letters with Sukoon (Rest).",
+            "content": [
+                {
+                    "id": "l5_1",
+                    "text": "أَبْ",
+                    "roman": "Ab"
+                },
+                {
+                    "id": "l5_2",
+                    "text": "أَتْ",
+                    "roman": "At"
+                },
+                {
+                    "id": "l5_3",
+                    "text": "أَثْ",
+                    "roman": "Ath"
+                },
+                {
+                    "id": "l5_4",
+                    "text": "اِجْ",
+                    "roman": "Ij"
+                },
+                {
+                    "id": "l5_5",
+                    "text": "اِحْ",
+                    "roman": "Ih"
+                },
+                {
+                    "id": "l5_6",
+                    "text": "اُخْ",
+                    "roman": "Ukh"
+                },
+                {
+                    "id": "l5_7",
+                    "text": "أَرْ",
+                    "roman": "Ar"
+                },
+                {
+                    "id": "l5_8",
+                    "text": "أَزْ",
+                    "roman": "Az"
+                },
+                {
+                    "id": "l5_9",
+                    "text": "يَشْ",
+                    "roman": "Yash"
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "title": "Lesson 6: Huroof Maddah",
+            "subtitle": "Long Vowels",
+            "description": "Elongating the sound (Alif, Waw, Ya).",
+            "content": [
+                {
+                    "id": "l6_1",
+                    "text": "بَا",
+                    "roman": "Baa"
+                },
+                {
+                    "id": "l6_2",
+                    "text": "تَا",
+                    "roman": "Taa"
+                },
+                {
+                    "id": "l6_3",
+                    "text": "بُو",
+                    "roman": "Boo"
+                },
+                {
+                    "id": "l6_4",
+                    "text": "تُو",
+                    "roman": "Too"
+                },
+                {
+                    "id": "l6_5",
+                    "text": "بِي",
+                    "roman": "Bee"
+                },
+                {
+                    "id": "l6_6",
+                    "text": "تِي",
+                    "roman": "Tee"
+                },
+                {
+                    "id": "l6_7",
+                    "text": "نُو",
+                    "roman": "Noo"
+                },
+                {
+                    "id": "l6_8",
+                    "text": "يَا",
+                    "roman": "Yaa"
+                },
+                {
+                    "id": "l6_9",
+                    "text": "قِي",
+                    "roman": "Qee"
+                }
+            ]
+        },
+        {
+            "id": 7,
+            "title": "Lesson 7: Standing Fatha",
+            "subtitle": "Khari Harakat",
+            "description": "Vertical Fatha, Kasra, and Inverted Damma.",
+            "content": [
+                {
+                    "id": "l7_1",
+                    "text": "بٰ",
+                    "roman": "Baa"
+                },
+                {
+                    "id": "l7_2",
+                    "text": "تٰ",
+                    "roman": "Taa"
+                },
+                {
+                    "id": "l7_3",
+                    "text": "يٰ",
+                    "roman": "Yaa"
+                },
+                {
+                    "id": "l7_4",
+                    "text": "ٖه",
+                    "roman": "Hee"
+                },
+                {
+                    "id": "l7_5",
+                    "text": "ەٗ",
+                    "roman": "Hoo"
+                },
+                {
+                    "id": "l7_6",
+                    "text": "رٰ",
+                    "roman": "Raa"
+                },
+                {
+                    "id": "l7_7",
+                    "text": "زٰ",
+                    "roman": "Zaa"
+                }
+            ]
+        },
+        {
+            "id": 8,
+            "title": "Lesson 8: Huroof Leen",
+            "subtitle": "Soft Letters",
+            "description": "Waw and Ya with Sukoon preceded by Fatha.",
+            "content": [
+                {
+                    "id": "l8_1",
+                    "text": "أَوْ",
+                    "roman": "Aw"
+                },
+                {
+                    "id": "l8_2",
+                    "text": "بَوْ",
+                    "roman": "Baw"
+                },
+                {
+                    "id": "l8_3",
+                    "text": "تَوْ",
+                    "roman": "Taw"
+                },
+                {
+                    "id": "l8_4",
+                    "text": "أَيْ",
+                    "roman": "Ay"
+                },
+                {
+                    "id": "l8_5",
+                    "text": "بَيْ",
+                    "roman": "Bay"
+                },
+                {
+                    "id": "l8_6",
+                    "text": "تَيْ",
+                    "roman": "Tay"
+                },
+                {
+                    "id": "l8_7",
+                    "text": "ثَوْ",
+                    "roman": "Thaw"
+                },
+                {
+                    "id": "l8_8",
+                    "text": "خَوْ",
+                    "roman": "Khaw"
+                }
+            ]
+        },
+        {
+            "id": 9,
+            "title": "Lesson 9: Shaddah",
+            "subtitle": "Tashdeed",
+            "description": "Double letter emphasis.",
+            "content": [
+                {
+                    "id": "l9_1",
+                    "text": "أَبَّ",
+                    "roman": "Abba"
+                },
+                {
+                    "id": "l9_2",
+                    "text": "أَبِّ",
+                    "roman": "Abbi"
+                },
+                {
+                    "id": "l9_3",
+                    "text": "أَبُّ",
+                    "roman": "Abbu"
+                },
+                {
+                    "id": "l9_4",
+                    "text": "رَبِّ",
+                    "roman": "Rabbi"
+                },
+                {
+                    "id": "l9_5",
+                    "text": "حَقَّ",
+                    "roman": "Haqqa"
+                },
+                {
+                    "id": "l9_6",
+                    "text": "تَبَّ",
+                    "roman": "Tabba"
+                },
+                {
+                    "id": "l9_7",
+                    "text": "يَدَّ",
+                    "roman": "Yadda"
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "title": "Lesson 10: Mixed Exercises",
+            "subtitle": "Practice Words",
+            "description": "Combining multiple rules for fluency.",
+            "content": [
+                {
+                    "id": "l10_1",
+                    "text": "خَلَقَ",
+                    "roman": "Khalaqa"
+                },
+                {
+                    "id": "l10_2",
+                    "text": "صَدَقَ",
+                    "roman": "Sadaqa"
+                },
+                {
+                    "id": "l10_3",
+                    "text": "رَزَقَ",
+                    "roman": "Razaqa"
+                },
+                {
+                    "id": "l10_4",
+                    "text": "ذَكَرَ",
+                    "roman": "Thakara"
+                },
+                {
+                    "id": "l10_5",
+                    "text": "عَبَدَ",
+                    "roman": "Abada"
+                },
+                {
+                    "id": "l10_6",
+                    "text": "كَسَبَ",
+                    "roman": "Kasaba"
+                },
+                {
+                    "id": "l10_7",
+                    "text": "دَخَلَ",
+                    "roman": "Dakhala"
+                },
+                {
+                    "id": "l10_8",
+                    "text": "بَلَغَ",
+                    "roman": "Balagha"
+                },
+                {
+                    "id": "l10_9",
+                    "text": "وَجَدَ",
+                    "roman": "Wajada"
+                },
+                {
+                    "id": "l10_10",
+                    "text": "سَجَدَ",
+                    "roman": "Sajada"
+                }
+            ]
+        },
+        {
+            "id": 11,
+            "title": "Lesson 11: Tashdeed Exercises",
+            "subtitle": "Shaddah Practice",
+            "description": "Connect letters with Shaddah.",
+            "content": [
+                {
+                    "id": "l11_1",
+                    "text": "إِنَّ",
+                    "roman": "Inna"
+                },
+                {
+                    "id": "l11_2",
+                    "text": "لَعَلَّ",
+                    "roman": "La'alla"
+                },
+                {
+                    "id": "l11_3",
+                    "text": "جَنَّةٍ",
+                    "roman": "Jannatin"
+                },
+                {
+                    "id": "l11_4",
+                    "text": "كَذَّبَ",
+                    "roman": "Kath-thaba"
+                },
+                {
+                    "id": "l11_5",
+                    "text": "يُذَبِّحُ",
+                    "roman": "Yuthabbihu"
+                }
+            ]
+        },
+        {
+            "id": 12,
+            "title": "Lesson 12: Tashdeed with Sukoon",
+            "subtitle": "Shaddah + Jazm",
+            "description": "Complex combinations of emphasis and rest.",
+            "content": [
+                {
+                    "id": "l12_1",
+                    "text": "تَتَجَافَىٰ",
+                    "roman": "Tatajafaa"
+                },
+                {
+                    "id": "l12_2",
+                    "text": "يَزَّكَّىٰ",
+                    "roman": "Yazzakkaa"
+                },
+                {
+                    "id": "l12_3",
+                    "text": "يَذَّكَّرُ",
+                    "roman": "Yath-thakkaru"
+                },
+                {
+                    "id": "l12_4",
+                    "text": "مُدَّثِّرُ",
+                    "roman": "Muddath-thiru"
+                }
+            ]
+        },
+        {
+            "id": 13,
+            "title": "Lesson 13: Noon Sakin & Tanween",
+            "subtitle": "Ghunnah Rules",
+            "description": "Rules of Ikhfa, Idgham, Qalb, and Izhar.",
+            "content": [
+                {
+                    "id": "l13_1",
+                    "text": "مِن بَعْدِ",
+                    "roman": "Mim-Ba'di (Qalb)"
+                },
+                {
+                    "id": "l13_2",
+                    "text": "أَن جَاءَ",
+                    "roman": "An-Ja'a (Ikhfa)"
+                },
+                {
+                    "id": "l13_3",
+                    "text": "مَن يَقُولُ",
+                    "roman": "May-Yaqoolu (Idgham)"
+                },
+                {
+                    "id": "l13_4",
+                    "text": "سَمِيعٌ عَلِيمٌ",
+                    "roman": "Sami'un 'Aleem (Izhar)"
+                }
+            ]
+        },
+        {
+            "id": 14,
+            "title": "Lesson 14: Madd Lazim",
+            "subtitle": "Extra Long Vowels",
+            "description": "Elongation due to following Shaddah or Sukoon.",
+            "content": [
+                {
+                    "id": "l14_1",
+                    "text": "ضَالِّينَ",
+                    "roman": "Daallleen"
+                },
+                {
+                    "id": "l14_2",
+                    "text": "حَاقَّةُ",
+                    "roman": "Haaqqah"
+                },
+                {
+                    "id": "l14_3",
+                    "text": "أَتُحَاجُّونِّي",
+                    "roman": "Atuhaajjoonnee"
+                }
+            ]
+        },
+        {
+            "id": 15,
+            "title": "Lesson 15: Difficult Words",
+            "subtitle": "Advanced Practice",
+            "description": "Challenging words from the Quran.",
+            "content": [
+                {
+                    "id": "l15_1",
+                    "text": "ٱلْمُسْتَقِيمَ",
+                    "roman": "Al-Mustaqeema"
+                },
+                {
+                    "id": "l15_2",
+                    "text": "ٱلْمَغْضُوبِ",
+                    "roman": "Al-Maghdoobi"
+                },
+                {
+                    "id": "l15_3",
+                    "text": "يُوَسْوِسُ",
+                    "roman": "Yuwaswisu"
+                },
+                {
+                    "id": "l15_4",
+                    "text": "خَنَّاسِ",
+                    "roman": "Khannaas"
+                },
+                {
+                    "id": "l15_5",
+                    "text": "ٱلْحُطَمَةُ",
+                    "roman": "Al-Hutamah"
+                },
+                {
+                    "id": "l15_6",
+                    "text": "لَيُنۢبَذَنَّ",
+                    "roman": "Layunbathanna"
+                }
+            ]
+        },
+        {
+            "id": 16,
+            "title": "Lesson 16: Similar Sounding Letter",
+            "subtitle": "Mutashabihat",
+            "description": "Practice distinguishing letters with similar sounds.",
+            "content": [
+                {
+                    "id": "l16_1",
+                    "text": "تَ - طَ",
+                    "roman": "Ta - Taa"
+                },
+                {
+                    "id": "l16_2",
+                    "text": "زَ - ذَ",
+                    "roman": "Za - Thaal"
+                },
+                {
+                    "id": "l16_3",
+                    "text": "سَ - صَ",
+                    "roman": "Seen - Saad"
+                },
+                {
+                    "id": "l16_4",
+                    "text": "دَ - ضَ",
+                    "roman": "Dal - Daad"
+                },
+                {
+                    "id": "l16_5",
+                    "text": "ك - ق",
+                    "roman": "Kaf - Qaf"
+                },
+                {
+                    "id": "l16_6",
+                    "text": "ه - ح",
+                    "roman": "Ha - Haa"
+                },
+                {
+                    "id": "l16_7",
+                    "text": "أ - ع",
+                    "roman": "A - Ayn"
+                }
+            ]
+        }
+    ]
+}

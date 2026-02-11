@@ -44,6 +44,15 @@ export default function TabsLayout() {
                 }}
             />
             <Tabs.Screen
+                name="qaida"
+                options={{
+                    title: 'Learn',
+                    tabBarIcon: ({ color, size }) => (
+                        <Ionicons name="school-outline" size={size} color={color} />
+                    ),
+                }}
+            />
+            <Tabs.Screen
                 name="bookmarks"
                 options={{
                     title: 'Bookmarks',

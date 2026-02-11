@@ -6,12 +6,15 @@ import { useTheme } from '../../contexts/ThemeContext';
 import { useSettings } from '../../contexts/SettingsContext';
 import { RECITERS } from '../../services/api';
 import { Spacing, BorderRadius } from '../../constants/Layout';
-import { FontSizes } from '../../constants/Fonts';
+import { FontSizes, QURAN_FONTS } from '../../constants/Fonts';
 
 export default function SettingsScreen() {
     const { colors, themeMode, setTheme } = useTheme();
     const { settings, updateSetting } = useSettings();
     const [showReciterModal, setShowReciterModal] = useState(false);
+    const [showFontModal, setShowFontModal] = useState(false);
+
+    const currentFont = QURAN_FONTS.find(f => f.id === settings.arabicFont) || QURAN_FONTS[0];
 
     const SettingRow = ({ icon, title, subtitle, onPress, showArrow = true, children }) => (
         <TouchableOpacity
@@ -117,6 +120,13 @@ export default function SettingsScreen() {
                     </View>
 
                     <SettingRow
+                        icon="text-outline"
+                        title="Arabic Font"
+                        subtitle={`${currentFont.name} (${currentFont.style})`}
+                        onPress={() => setShowFontModal(true)}
+                    />
+
+                    <SettingRow
                         icon="eye-outline"
                         title="Show Translation"
                         subtitle="Display verse meaning"
@@ -204,6 +214,94 @@ export default function SettingsScreen() {
                                         )}
                                     </TouchableOpacity>
                                 ))}
+                            </ScrollView>
+                        </View>
+                    </View>
+                </Modal>
+
+                {/* Font Picker Modal */}
+                <Modal
+                    visible={showFontModal}
+                    transparent={true}
+                    animationType="slide"
+                    onRequestClose={() => setShowFontModal(false)}
+                >
+                    <View style={[styles.modalOverlay, { backgroundColor: 'rgba(0,0,0,0.5)' }]}>
+                        <View style={[styles.modalContent, { backgroundColor: colors.background, height: '80%' }]}>
+                            <View style={styles.modalHeader}>
+                                <View>
+                                    <Text style={[styles.modalTitle, { color: colors.textPrimary }]}>Arabic Font</Text>
+                                    <Text style={[{ fontSize: 12, color: colors.textSecondary, marginTop: 2 }]}>All fonts are saved offline</Text>
+                                </View>
+                                <TouchableOpacity onPress={() => setShowFontModal(false)}>
+                                    <Ionicons name="close" size={24} color={colors.textPrimary} />
+                                </TouchableOpacity>
+                            </View>
+                            <ScrollView showsVerticalScrollIndicator={false}>
+                                {QURAN_FONTS.map((font) => {
+                                    const isSelected = settings.arabicFont === font.id;
+                                    return (
+                                        <TouchableOpacity
+                                            key={font.id}
+                                            style={[
+                                                styles.fontCard,
+                                                {
+                                                    backgroundColor: colors.surface,
+                                                    borderColor: isSelected ? colors.primary : colors.border,
+                                                    borderWidth: isSelected ? 2 : 1,
+                                                }
+                                            ]}
+                                            onPress={() => {
+                                                updateSetting('arabicFont', font.id);
+                                            }}
+                                        >
+                                            <View style={styles.fontCardHeader}>
+                                                <View style={{ flex: 1 }}>
+                                                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                                                        <Text style={[styles.fontCardName, { color: colors.textPrimary }]}>
+                                                            {font.name}
+                                                        </Text>
+                                                        <View style={[
+                                                            styles.styleBadge,
+                                                            { backgroundColor: font.style === 'Nastaliq' ? '#e8f5e9' : '#e3f2fd' }
+                                                        ]}>
+                                                            <Text style={[
+                                                                styles.styleBadgeText,
+                                                                { color: font.style === 'Nastaliq' ? '#2e7d32' : '#1565c0' }
+                                                            ]}>
+                                                                {font.style}
+                                                            </Text>
+                                                        </View>
+                                                    </View>
+                                                    <Text style={[styles.fontCardDesc, { color: colors.textSecondary }]}>
+                                                        {font.description}
+                                                    </Text>
+                                                </View>
+                                                {isSelected && (
+                                                    <View style={[styles.checkCircle, { backgroundColor: colors.primary }]}>
+                                                        <Ionicons name="checkmark" size={16} color="#fff" />
+                                                    </View>
+                                                )}
+                                            </View>
+                                            <View style={[
+                                                styles.fontPreviewBox,
+                                                { backgroundColor: colors.background, borderColor: colors.border }
+                                            ]}>
+                                                <Text style={[
+                                                    styles.fontPreviewText,
+                                                    {
+                                                        fontFamily: font.id,
+                                                        color: colors.textPrimary,
+                                                        lineHeight: 28 * font.lineHeightMultiplier,
+                                                    }
+                                                ]}>
+                                                    {font.preview}
+                                                </Text>
+                                            </View>
+                                        </TouchableOpacity>
+                                    );
+                                })}
+                                <View style={{ height: 20 }} />
                             </ScrollView>
                         </View>
                     </View>
@@ -373,6 +471,59 @@ const styles = StyleSheet.create({
         fontSize: FontSizes.caption,
         marginBottom: Spacing.xs,
         opacity: 0.8,
+    },
+    // Font picker styles
+    fontCard: {
+        borderRadius: 12,
+        padding: Spacing.md,
+        marginBottom: Spacing.md,
+        borderWidth: 1,
+    },
+    fontCardHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'flex-start',
+        marginBottom: Spacing.sm,
+    },
+    fontCardName: {
+        fontSize: FontSizes.body,
+        fontWeight: 'bold',
+    },
+    fontCardDesc: {
+        fontSize: FontSizes.small,
+        marginTop: 3,
+    },
+    styleBadge: {
+        paddingHorizontal: 8,
+        paddingVertical: 2,
+        borderRadius: 6,
+    },
+    styleBadgeText: {
+        fontSize: 10,
+        fontWeight: '700',
+        letterSpacing: 0.5,
+    },
+    checkCircle: {
+        width: 26,
+        height: 26,
+        borderRadius: 13,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginLeft: 8,
+    },
+    fontPreviewBox: {
+        borderRadius: 8,
+        borderWidth: 1,
+        paddingHorizontal: 12,
+        paddingVertical: 10,
+        alignItems: 'center',
+        minHeight: 60,
+        justifyContent: 'center',
+    },
+    fontPreviewText: {
+        fontSize: 28,
+        textAlign: 'center',
+        writingDirection: 'rtl',
     },
 });
 

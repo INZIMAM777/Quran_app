@@ -1,109 +1,103 @@
-/**
- * AlQuran Cloud API Service
- * Documentation: https://alquran.cloud/api
- */
+import quranData from '../assets/data/quran-uthmani.json';
+import enData from '../assets/data/en.sahih.json';
 
-const BASE_URL = 'https://api.alquran.cloud/v1';
+// Constants
+const BASE_AUDIO_URL = 'https://cdn.alquran.cloud/media/audio/ayah';
 
 /**
- * Fetch all Surahs metadata (names, ayah count, revelation type)
+ * Fetch all Surahs metadata
+ * Now returns data from local JSON asset for offline capability
  */
 export const getAllSurahs = async () => {
-    try {
-        const response = await fetch(`${BASE_URL}/surah`);
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        const data = await response.json();
-        return data.data; // Returns array of 114 Surahs
-    } catch (error) {
-        console.error('Error fetching Surahs:', error);
-        throw error;
-    }
+    // Return a simplified list for the picker/list view
+    // Simulate async to match previous API contract
+    return new Promise((resolve) => {
+        const list = quranData.data.surahs.map(s => ({
+            number: s.number,
+            name: s.name,
+            englishName: s.englishName,
+            englishNameTranslation: s.englishNameTranslation,
+            revelationType: s.revelationType,
+            numberOfAyahs: s.ayahs.length
+        }));
+        resolve(list);
+    });
 };
 
 /**
- * Fetch a specific Surah by number (1-114)
- * @param {number} surahNumber - Surah number (1-114)
- * @param {string} edition - Edition identifier (default: 'quran-uthmani')
+ * Fetch a specific Surah by number
  */
-export const getSurah = async (surahNumber, edition = 'quran-uthmani') => {
-    try {
-        const response = await fetch(`${BASE_URL}/surah/${surahNumber}/${edition}`);
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
+export const getSurah = async (surahNumber) => {
+    return new Promise((resolve, reject) => {
+        const surah = quranData.data.surahs.find(s => s.number === Number(surahNumber));
+        if (surah) {
+            resolve(surah);
+        } else {
+            reject(new Error(`Surah ${surahNumber} not found`));
         }
-        const data = await response.json();
-        return data.data;
-    } catch (error) {
-        console.error(`Error fetching Surah ${surahNumber}:`, error);
-        throw error;
-    }
+    });
 };
 
 /**
  * Fetch a Surah with translation
- * @param {number} surahNumber - Surah number (1-114)
- * @param {string} translationEdition - Translation edition (default: 'en.sahih')
+ * Combines local Arabic and English JSON data
  */
-export const getSurahWithTranslation = async (
-    surahNumber,
-    translationEdition = 'en.sahih'
-) => {
-    try {
-        // Fetch both Arabic and translation in one call
-        const editions = `quran-uthmani,${translationEdition}`;
-        const response = await fetch(
-            `${BASE_URL}/surah/${surahNumber}/editions/${editions}`
-        );
-
-        if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const data = await response.json();
-
-        // data.data is an array with 2 elements: [arabicSurah, translationSurah]
-        const [arabicSurah, translationSurah] = data.data;
-
-        // Combine them into a single structure
-        const combinedAyahs = arabicSurah.ayahs.map((ayah, index) => {
-            let cleanText = ayah.text;
-
-            // Remove Bismillah from the first Ayah of every Surah except Al-Fatiha (1) and At-Tawbah (9)
+export const getSurahWithTranslation = async (surahNumber) => {
+    return new Promise((resolve, reject) => {
+        try {
             const sNum = Number(surahNumber);
-            if (ayah.numberInSurah === 1 && sNum !== 1 && sNum !== 9) {
-                const bismillahPrefix = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ";
-                if (cleanText.startsWith(bismillahPrefix)) {
-                    cleanText = cleanText.substring(bismillahPrefix.length);
-                } else if (cleanText.startsWith("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ")) {
-                    // Fallback for non-uthmani style if ever used
-                    cleanText = cleanText.substring("بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ".length);
-                }
+            const arabicSurah = quranData.data.surahs.find(s => s.number === sNum);
+            const translationSurah = enData.data.surahs.find(s => s.number === sNum);
+
+            if (!arabicSurah) {
+                throw new Error(`Surah ${surahNumber} not found data`);
             }
 
-            return {
-                number: ayah.number,
-                numberInSurah: ayah.numberInSurah,
-                text: cleanText,
-                translation: translationSurah.ayahs[index]?.text || '',
-                audio: getAudioUrl(ayah.number),
-            };
-        });
+            // Combine them into a single structure
+            const combinedAyahs = arabicSurah.ayahs.map((ayah, index) => {
+                let cleanText = ayah.text;
 
-        return {
-            number: arabicSurah.number,
-            name: arabicSurah.name,
-            englishName: arabicSurah.englishName,
-            englishNameTranslation: arabicSurah.englishNameTranslation,
-            revelationType: arabicSurah.revelationType,
-            numberOfAyahs: arabicSurah.numberOfAyahs,
-            ayahs: combinedAyahs,
-        };
-    } catch (error) {
-        console.error(`Error fetching Surah ${surahNumber} with translation:`, error);
-        throw error;
-    }
+                // Remove Bismillah from the first Ayah of every Surah except Al-Fatiha (1) and At-Tawbah (9)
+                // The dataset includes Bismillah in the first ayah text for most surahs
+                if (ayah.numberInSurah === 1 && sNum !== 1 && sNum !== 9) {
+                    const bismillahPrefix = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ";
+                    const bismillahSimple = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ";
+
+                    if (cleanText.startsWith(bismillahPrefix)) {
+                        cleanText = cleanText.substring(bismillahPrefix.length);
+                    } else if (cleanText.startsWith(bismillahSimple)) {
+                        cleanText = cleanText.substring(bismillahSimple.length);
+                    }
+                }
+
+                return {
+                    number: ayah.number, // Global number
+                    numberInSurah: ayah.numberInSurah,
+                    text: cleanText,
+                    // Fallback to empty string if translation missing (shouldn't happen with valid data)
+                    translation: translationSurah?.ayahs[index]?.text || '',
+                    audio: getAudioUrl(ayah.number),
+                    juz: ayah.juz,
+                    page: ayah.page,
+                };
+            });
+
+            const result = {
+                number: arabicSurah.number,
+                name: arabicSurah.name,
+                englishName: arabicSurah.englishName,
+                englishNameTranslation: arabicSurah.englishNameTranslation,
+                revelationType: arabicSurah.revelationType,
+                numberOfAyahs: arabicSurah.ayahs.length,
+                ayahs: combinedAyahs,
+            };
+
+            resolve(result);
+        } catch (error) {
+            console.error(`Error loading Surah ${surahNumber}:`, error);
+            reject(error);
+        }
+    });
 };
 
 /**
@@ -112,7 +106,7 @@ export const getSurahWithTranslation = async (
  * @param {string} reciter - Reciter identifier
  */
 export const getAudioUrl = (ayahNumber, reciter = 'ar.alafasy') => {
-    return `https://cdn.alquran.cloud/media/audio/ayah/${reciter}/${ayahNumber}`;
+    return `${BASE_AUDIO_URL}/${reciter}/${ayahNumber}`;
 };
 
 /**

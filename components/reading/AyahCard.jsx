@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useTheme } from '../../contexts/ThemeContext';
-import { FontSizes, LineHeights, FontFamilies } from '../../constants/Fonts';
+import { useSettings } from '../../contexts/SettingsContext';
+import { FontSizes, LineHeights } from '../../constants/Fonts';
 import { Spacing } from '../../constants/Layout';
 import { Ionicons } from '@expo/vector-icons';
 
@@ -14,9 +15,14 @@ export default function AyahCard({
     isPlaying = false,
 }) {
     const { colors } = useTheme();
+    const { settings } = useSettings();
 
     return (
-        <View style={[styles.container, { borderBottomColor: colors.divider }]}>
+        <View style={[
+            styles.container,
+            { borderBottomColor: colors.divider },
+            isPlaying && { backgroundColor: colors.primary + '10' } // 10% opacity primary color background
+        ]}>
             {/* Header with Ayah Meta */}
             <View style={styles.header}>
                 <View style={[styles.ayahNumberBadge, { backgroundColor: colors.ayahNumberBg }]}>
@@ -46,10 +52,10 @@ export default function AyahCard({
                 style={[
                     styles.arabicText,
                     {
-                        color: colors.textPrimary,
+                        color: isPlaying ? colors.primary : colors.textPrimary,
                         fontSize: fontSize,
                         lineHeight: fontSize * LineHeights.arabicNormal,
-                        // fontFamily: FontFamilies.arabic  // pending font setup
+                        fontFamily: settings.arabicFont || 'IndoPak',
                     }
                 ]}
             >

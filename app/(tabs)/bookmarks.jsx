@@ -4,12 +4,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../../contexts/ThemeContext';
 import { useBookmarks } from '../../contexts/BookmarkContext';
+import { useSettings } from '../../contexts/SettingsContext';
 import { Spacing } from '../../constants/Layout';
 import { FontSizes } from '../../constants/Fonts';
 
 export default function BookmarksScreen() {
     const { colors } = useTheme();
     const { bookmarks, toggleBookmark } = useBookmarks();
+    const { settings } = useSettings();
     const router = useRouter();
 
     const renderBookmark = ({ item }) => (
@@ -39,7 +41,7 @@ export default function BookmarksScreen() {
             </View>
 
             <Text
-                style={[styles.arabicPreview, { color: colors.textPrimary }]}
+                style={[styles.arabicPreview, { color: colors.textPrimary, fontFamily: settings.arabicFont || 'IndoPak' }]}
                 numberOfLines={2}
             >
                 {item.arabicPreview}
@@ -129,7 +131,7 @@ const styles = StyleSheet.create({
         fontSize: FontSizes.heading3,
         textAlign: 'right',
         marginVertical: Spacing.sm,
-        fontFamily: 'System', // arabic font
+        fontFamily: 'IndoPak',
     },
     cardFooter: {
         flexDirection: 'row',

@@ -44,17 +44,60 @@ export const LineHeights = {
     relaxed: 1.75,
 };
 
-// Font families will be loaded via expo-font
-// For now, we'll use system defaults and plan for custom fonts
+// Font families loaded via expo-font in _layout.jsx
 export const FontFamilies = {
-    // Arabic - To be loaded
-    arabic: 'System', // Will be replaced with Amiri or Uthmani
-    arabicBold: 'System',
+    // Arabic - Default Indo-Pak Nastaliq style
+    arabic: 'IndoPak',
+    arabicBold: 'IndoPak',
 
     // English/UI - System fonts work well
     ui: 'System',
     uiBold: 'System',
 };
+
+// Available Quran font options — all bundled locally (offline)
+export const QURAN_FONTS = [
+    {
+        id: 'IndoPak',
+        name: 'Indo-Pak (PDMS)',
+        style: 'Nastaliq',
+        description: 'Traditional Pakistani/Indian Mushaf style',
+        preview: 'بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+        lineHeightMultiplier: 2.2,
+    },
+    {
+        id: 'NotoNastaliq',
+        name: 'Noto Nastaliq',
+        style: 'Nastaliq',
+        description: 'Modern Nastaliq style by Google',
+        preview: 'بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+        lineHeightMultiplier: 2.2,
+    },
+    {
+        id: 'AmiriQuran',
+        name: 'Amiri Quran',
+        style: 'Naskh',
+        description: 'Classic Naskh Quran typeface',
+        preview: 'بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+        lineHeightMultiplier: 1.8,
+    },
+    {
+        id: 'Amiri',
+        name: 'Amiri',
+        style: 'Naskh',
+        description: 'Elegant Naskh inspired by Cairo press',
+        preview: 'بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+        lineHeightMultiplier: 1.8,
+    },
+    {
+        id: 'Scheherazade',
+        name: 'Scheherazade',
+        style: 'Naskh',
+        description: 'Traditional Naskh by SIL International',
+        preview: 'بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ',
+        lineHeightMultiplier: 1.8,
+    },
+];
 
 // Text presets for common use cases
 export const TextPresets = {
@@ -98,5 +141,6 @@ export default {
     FontWeights,
     LineHeights,
     FontFamilies,
+    QURAN_FONTS,
     TextPresets,
 };
