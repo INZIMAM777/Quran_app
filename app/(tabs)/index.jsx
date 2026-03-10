@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router';
 import { useState, useEffect } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../contexts/ThemeContext';
+import { useSettings } from '../../contexts/SettingsContext';
 import { getAllSurahs } from '../../services/api';
 import { Spacing } from '../../constants/Layout';
 import { FontSizes } from '../../constants/Fonts';
@@ -11,6 +12,7 @@ import Logo from '../../components/common/Logo';
 
 export default function SurahListScreen() {
     const { colors } = useTheme();
+    const { settings } = useSettings();
     const router = useRouter();
     const [surahs, setSurahs] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -105,8 +107,8 @@ export default function SurahListScreen() {
                 <Text style={[styles.headerTitle, { color: colors.textPrimary }]}>
                     Listen & Understand
                 </Text>
-                <Text style={[styles.headerSubtitle, { color: colors.textSecondary }]}>
-                    ٱلْقُرْآن ٱلْكَرِيم
+                <Text style={[styles.headerSubtitle, { color: colors.primary, fontFamily: settings.arabicFont || 'IndoPak' }]}>
+                    بِسْمِ ٱللَّٰهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
                 </Text>
             </View>
 
@@ -151,8 +153,10 @@ const styles = StyleSheet.create({
         marginBottom: Spacing.xs,
     },
     headerSubtitle: {
-        fontSize: FontSizes.heading2,
-        fontWeight: '600',
+        fontSize: 34,
+        fontWeight: 'bold',
+        textAlign: 'center',
+        marginVertical: Spacing.sm,
     },
     listContent: {
         padding: Spacing.md,
@@ -161,24 +165,27 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         padding: Spacing.md,
         marginBottom: Spacing.md,
-        borderRadius: 12,
-        borderWidth: 1,
+        borderRadius: 16,
+        borderWidth: 1.5,
         alignItems: 'center',
     },
     surahNumberContainer: {
         marginRight: Spacing.md,
     },
     surahNumberCircle: {
-        width: 48,
-        height: 48,
-        borderRadius: 24,
+        width: 52,
+        height: 52,
+        borderRadius: 26,
         borderWidth: 2,
+        borderColor: '#1b4332',
+        backgroundColor: '#D4AF37', // Gold Medallion
         justifyContent: 'center',
         alignItems: 'center',
     },
     surahNumber: {
-        fontSize: FontSizes.heading3,
-        fontWeight: 'bold',
+        fontSize: 20,
+        fontWeight: '900',
+        color: '#1b4332',
     },
     surahInfo: {
         flex: 1,
@@ -193,7 +200,9 @@ const styles = StyleSheet.create({
         marginBottom: 2,
     },
     surahMeta: {
-        fontSize: FontSizes.caption,
+        fontSize: 14,
+        fontWeight: 'bold',
+        color: '#4A7C59', // High visibility green
     },
     arrowContainer: {
         marginLeft: Spacing.sm,

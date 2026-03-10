@@ -20,11 +20,12 @@ export default function BismillahHeader() {
 const styles = StyleSheet.create({
     container: {
         alignItems: 'center',
-        paddingVertical: 24,
-        marginBottom: 8,
+        paddingVertical: 32,
+        marginBottom: 12,
     },
     text: {
-        fontSize: 26,
-        fontFamily: 'IndoPak',
+        fontSize: 34,
+        fontWeight: 'bold',
+        textAlign: 'center',
     },
 });

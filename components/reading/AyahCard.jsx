@@ -87,11 +87,6 @@ const styles = StyleSheet.create({
         borderWidth: 1.5,
         borderColor: '#D4AF3740', // Gold Tint
         backgroundColor: '#FDFBF7', // Parchment
-        elevation: 4,
-        shadowColor: '#1b4332',
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.1,
-        shadowRadius: 5,
     },
     header: {
         flexDirection: 'row',
@@ -103,19 +98,19 @@ const styles = StyleSheet.create({
         paddingBottom: 8,
     },
     ayahNumberBadge: {
-        width: 36,
-        height: 36,
-        borderRadius: 18,
+        width: 40,
+        height: 40,
+        borderRadius: 20,
         borderWidth: 2,
-        borderColor: '#D4AF37',
-        backgroundColor: '#1b4332',
+        borderColor: '#1b4332',
+        backgroundColor: '#D4AF37', // Gold Medallion
         justifyContent: 'center',
         alignItems: 'center',
     },
     ayahNumber: {
-        fontSize: 16,
-        fontWeight: 'bold',
-        color: '#D4AF37',
+        fontSize: 18,
+        fontWeight: '900',
+        color: '#1b4332',
     },
     actions: {
         flexDirection: 'row',

@@ -30,8 +30,8 @@ export default function LastReadBanner() {
                     <Text style={[styles.surahName, { color: colors.textPrimary }]}>
                         {lastRead.surahName}
                     </Text>
-                    <Text style={[styles.ayahInfo, { color: colors.textTertiary }]}>
-                        Ayah {lastRead.ayahNumber}
+                    <Text style={[styles.ayahInfo, { color: colors.textSecondary }]}>
+                        Reading Ayah <Text style={{ color: colors.accent, fontWeight: '900' }}>{lastRead.ayahNumber}</Text>
                     </Text>
                 </View>
 
@@ -73,7 +73,8 @@ const styles = StyleSheet.create({
         marginBottom: 2,
     },
     ayahInfo: {
-        fontSize: FontSizes.small,
+        fontSize: 14,
+        fontWeight: 'bold',
     },
     actionButton: {
         width: 36,

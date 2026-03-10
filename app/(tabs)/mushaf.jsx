@@ -199,6 +199,7 @@ export default function MushafScreen() {
             }
         } catch (err) {
             console.error(err);
+            setError(`Failed to load ${type} content.`);
         } finally {
             setLoading(false);
         }
@@ -215,6 +216,7 @@ export default function MushafScreen() {
             currentSectionId.current = nextId;
         } catch (err) {
             console.error("Error loading next:", err);
+            // Don't set global error for "load more" failure, just log it
         } finally {
             setLoadingMore(false);
         }
@@ -437,12 +439,15 @@ const styles = StyleSheet.create({
     headerSection: { alignItems: 'center', marginBottom: 15 },
     surahBanner: {
         width: '94%',
+        backgroundColor: '#1b433220', // Subtle Islamic Green tint
+        borderColor: '#D4AF37', // Gold border
         borderWidth: 2,
         padding: 5,
         borderRadius: 20,
     },
     surahBannerInner: {
-        borderWidth: 1,
+        borderWidth: 1.5,
+        borderColor: '#D4AF3760',
         borderStyle: 'dashed',
         paddingVertical: 12,
         paddingHorizontal: 15,
@@ -450,16 +455,24 @@ const styles = StyleSheet.create({
         borderRadius: 15,
     },
     surahBannerText: {
-        fontSize: 24,
+        fontSize: 26,
         fontWeight: '900',
+        color: '#1b4332',
         letterSpacing: 0.5,
     },
     surahBannerSub: {
         fontSize: 14,
         marginTop: 4,
-        fontWeight: '600',
+        fontWeight: '700',
+        color: '#1b433299',
     },
-    bismillahText: { textAlign: 'center', marginVertical: 10 },
+    bismillahText: {
+        textAlign: 'center',
+        marginVertical: 20,
+        color: '#1b4332',
+        fontWeight: 'bold',
+        fontSize: 34,
+    },
     textContainer: { paddingHorizontal: 10 },
     arabicText: { textAlign: 'center', writingDirection: 'rtl' },
     modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'flex-end' },

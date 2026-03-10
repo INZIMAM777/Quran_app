@@ -138,23 +138,12 @@ const styles = StyleSheet.create({
         padding: Spacing.md,
     },
     bookmarkCard: {
-        borderRadius: 12,
-        padding: Spacing.md,
-        marginBottom: Spacing.md,
-        borderWidth: 1,
-    },
-    bookmarkCard: {
         borderRadius: 20,
         padding: Spacing.lg,
         marginBottom: Spacing.lg,
         borderWidth: 2,
         borderColor: '#D4AF37', // Royal Gold
         backgroundColor: '#FDFBF7', // Fine Parchment
-        elevation: 6,
-        shadowColor: '#1b4332',
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.2,
-        shadowRadius: 8,
     },
     cardHeader: {
         flexDirection: 'row',
@@ -182,19 +171,19 @@ const styles = StyleSheet.create({
         letterSpacing: 1,
     },
     ayahBadge: {
-        width: 40,
-        height: 40,
-        borderRadius: 20,
-        backgroundColor: '#1b4332',
+        width: 44,
+        height: 44,
+        borderRadius: 22,
+        backgroundColor: '#D4AF37', // Gold Medallion
         borderWidth: 2,
-        borderColor: '#D4AF37',
+        borderColor: '#1b4332',
         justifyContent: 'center',
         alignItems: 'center',
     },
     ayahBadgeText: {
-        color: '#D4AF37',
-        fontSize: 14,
-        fontWeight: 'bold',
+        color: '#1b4332',
+        fontSize: 16,
+        fontWeight: '900',
     },
     metaRow: {
         flexDirection: 'row',
