@@ -22,19 +22,35 @@ export default function SurahReadingScreen() {
     const { colors } = useTheme();
     const { settings } = useSettings();
     const { playAyah, playSurah, currentAyah, isPlaying, stopAudio } = useAudio();
-    const { isBookmarked, toggleBookmark } = useBookmarks();
+    const { isBookmarked, toggleBookmark, bookmarks } = useBookmarks();
     const { saveLastRead } = useLastRead();
     const [surah, setSurah] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    const { flatListRef, onViewableItemsChanged, viewabilityConfig } = useReadingProgress(surah);
+    const { flatListRef, onViewableItemsChanged, viewabilityConfig, scrollToAyah } = useReadingProgress(surah);
+    const params = useLocalSearchParams();
 
     useEffect(() => {
-        if (id) {
+        if (id && id !== 'undefined') {
             loadSurah();
         }
     }, [id]);
+
+    useEffect(() => {
+        if (surah && params.ayah && !loading) {
+            const ayahNum = Number(params.ayah);
+            if (!isNaN(ayahNum)) {
+                // Short delay to allow render
+                const timer = setTimeout(() => {
+                    if (flatListRef.current) {
+                        scrollToAyah(ayahNum - 1, true);
+                    }
+                }, 600);
+                return () => clearTimeout(timer);
+            }
+        }
+    }, [surah?.number, params.ayah, loading]);
 
     const loadSurah = async () => {
         try {
@@ -78,7 +94,12 @@ export default function SurahReadingScreen() {
 
             <TouchableOpacity
                 style={styles.optionsButton}
-                onPress={() => isPlaying ? stopAudio() : playSurah(surah.ayahs)}
+                disabled={!surah}
+                onPress={() => {
+                    if (surah) {
+                        isPlaying ? stopAudio() : playSurah(surah.ayahs);
+                    }
+                }}
             >
                 <Ionicons
                     name={isPlaying ? "stop-circle" : "play-circle"}
@@ -139,6 +160,15 @@ export default function SurahReadingScreen() {
                             ayahNumber: item.numberInSurah,
                             surahName: surah.englishName,
                             arabicPreview: item.text.substring(0, 50) + '...',
+                            text: item.text,
+                            translation: item.translation,
+                            displayTitle: `Surah ${surah.number}:${item.numberInSurah}`,
+                            origin: 'reading',
+                            type: 'surah',
+                            juz: item.juz,
+                            page: item.page,
+                            ruku: item.ruku,
+                            hizb: Math.ceil(item.hizbQuarter / 4)
                         })}
                     />
                 )}
@@ -191,11 +221,14 @@ const styles = StyleSheet.create({
         alignItems: 'center',
     },
     headerTitleEnglish: {
-        fontSize: FontSizes.heading3,
-        fontWeight: 'bold',
+        fontSize: FontSizes.heading2,
+        fontWeight: '900',
+        letterSpacing: -0.5,
     },
     headerTitleArabic: {
-        fontSize: FontSizes.caption,
+        fontSize: FontSizes.body,
+        fontWeight: '600',
+        opacity: 0.8,
     },
     optionsButton: {
         padding: Spacing.sm,

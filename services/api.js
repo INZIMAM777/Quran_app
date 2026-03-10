@@ -6,11 +6,8 @@ const BASE_AUDIO_URL = 'https://cdn.alquran.cloud/media/audio/ayah';
 
 /**
  * Fetch all Surahs metadata
- * Now returns data from local JSON asset for offline capability
  */
 export const getAllSurahs = async () => {
-    // Return a simplified list for the picker/list view
-    // Simulate async to match previous API contract
     return new Promise((resolve) => {
         const list = quranData.data.surahs.map(s => ({
             number: s.number,
@@ -25,64 +22,169 @@ export const getAllSurahs = async () => {
 };
 
 /**
- * Fetch a specific Surah by number
+ * Get all available sections based on type
  */
-export const getSurah = async (surahNumber) => {
-    return new Promise((resolve, reject) => {
-        const surah = quranData.data.surahs.find(s => s.number === Number(surahNumber));
-        if (surah) {
-            resolve(surah);
-        } else {
-            reject(new Error(`Surah ${surahNumber} not found`));
+export const getSections = async (type) => {
+    return new Promise((resolve) => {
+        switch (type) {
+            case 'surah':
+                resolve(quranData.data.surahs.map(s => ({
+                    id: s.number,
+                    title: s.englishName,
+                    subtitle: s.name,
+                    meta: `${s.ayahs.length} Ayahs`
+                })));
+                break;
+            case 'juz':
+                const juzs = Array.from({ length: 30 }, (_, i) => ({
+                    id: i + 1,
+                    title: `Juz ${i + 1}`,
+                    subtitle: `الجزء ${i + 1}`,
+                    meta: ''
+                }));
+                resolve(juzs);
+                break;
+            case 'page':
+                const pages = Array.from({ length: 604 }, (_, i) => ({
+                    id: i + 1,
+                    title: `Page ${i + 1}`,
+                    subtitle: `صـ ${i + 1}`,
+                    meta: ''
+                }));
+                resolve(pages);
+                break;
+            case 'ruku':
+                const rukus = Array.from({ length: 556 }, (_, i) => ({
+                    id: i + 1,
+                    title: `Ruku ${i + 1}`,
+                    subtitle: `ركوع ${i + 1}`,
+                    meta: ''
+                }));
+                resolve(rukus);
+                break;
+            case 'hizb':
+                const hizbs = Array.from({ length: 60 }, (_, i) => ({
+                    id: i + 1,
+                    title: `Hizb ${i + 1}`,
+                    subtitle: `حزب ${i + 1}`,
+                    meta: ''
+                }));
+                resolve(hizbs);
+                break;
+            default:
+                resolve([]);
         }
     });
 };
 
 /**
- * Fetch a Surah with translation
- * Combines local Arabic and English JSON data
+ * Process ayah text (clean Bismillah etc)
+ */
+const processAyah = (ayah, sNum, translation) => {
+    let cleanText = ayah.text;
+    if (ayah.numberInSurah === 1 && sNum !== 1 && sNum !== 9) {
+        const bismillahPrefix = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ";
+        const bismillahSimple = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ";
+
+        if (cleanText.startsWith(bismillahPrefix)) {
+            cleanText = cleanText.substring(bismillahPrefix.length);
+        } else if (cleanText.startsWith(bismillahSimple)) {
+            cleanText = cleanText.substring(bismillahSimple.length);
+        }
+    }
+
+    return {
+        number: ayah.number,
+        numberInSurah: ayah.numberInSurah,
+        text: cleanText,
+        translation: translation || '',
+        audio: getAudioUrl(ayah.number),
+        juz: ayah.juz,
+        page: ayah.page,
+        surahNumber: sNum,
+        ruku: ayah.ruku,
+        hizbQuarter: ayah.hizbQuarter,
+    };
+};
+
+/**
+ * Fetch data for a specific section
+ */
+export const getSectionData = async (type, id) => {
+    return new Promise((resolve, reject) => {
+        try {
+            const idNum = Number(id);
+            if (isNaN(idNum)) {
+                return reject(new Error(`Invalid ${type} ID: ${id}`));
+            }
+
+            let ayahs = [];
+            let title = '';
+
+            // This is slightly inefficient but works for demonstration/local data
+            // In a real app, we'd have indexed maps or a proper DB
+            quranData.data.surahs.forEach((surah) => {
+                const transSurah = enData.data.surahs.find(s => s.number === surah.number);
+
+                surah.ayahs.forEach((ayah, index) => {
+                    let match = false;
+                    switch (type) {
+                        case 'surah': match = surah.number === idNum; break;
+                        case 'juz': match = ayah.juz === idNum; break;
+                        case 'page': match = ayah.page === idNum; break;
+                        case 'ruku': match = ayah.ruku === idNum; break;
+                        case 'hizb': match = Math.ceil(ayah.hizbQuarter / 4) === idNum; break;
+                    }
+
+                    if (match) {
+                        ayahs.push(processAyah(ayah, surah.number, transSurah?.ayahs[index]?.text));
+                    }
+                });
+            });
+
+            if (ayahs.length === 0) throw new Error(`${type} ${id} not found`);
+
+            // Find name for title display
+            if (type === 'surah') {
+                const s = quranData.data.surahs.find(s => s.number === idNum);
+                title = s.englishName;
+            } else {
+                title = `${type.charAt(0).toUpperCase() + type.slice(1)} ${idNum}`;
+            }
+
+            resolve({
+                type,
+                id: idNum,
+                title,
+                ayahs,
+                // Add first ayah's surah details for banner info
+                firstSurah: quranData.data.surahs.find(s => s.number === ayahs[0]?.surahNumber)
+            });
+        } catch (error) {
+            reject(error);
+        }
+    });
+};
+
+/**
+ * Backward compatibility and Surah Detail Screen support
  */
 export const getSurahWithTranslation = async (surahNumber) => {
     return new Promise((resolve, reject) => {
         try {
             const sNum = Number(surahNumber);
+            if (isNaN(sNum)) return reject(new Error('Invalid Surah number'));
+
             const arabicSurah = quranData.data.surahs.find(s => s.number === sNum);
             const translationSurah = enData.data.surahs.find(s => s.number === sNum);
 
-            if (!arabicSurah) {
-                throw new Error(`Surah ${surahNumber} not found data`);
-            }
+            if (!arabicSurah) throw new Error(`Surah ${surahNumber} not found`);
 
-            // Combine them into a single structure
-            const combinedAyahs = arabicSurah.ayahs.map((ayah, index) => {
-                let cleanText = ayah.text;
+            const combinedAyahs = arabicSurah.ayahs.map((ayah, index) =>
+                processAyah(ayah, sNum, translationSurah?.ayahs[index]?.text)
+            );
 
-                // Remove Bismillah from the first Ayah of every Surah except Al-Fatiha (1) and At-Tawbah (9)
-                // The dataset includes Bismillah in the first ayah text for most surahs
-                if (ayah.numberInSurah === 1 && sNum !== 1 && sNum !== 9) {
-                    const bismillahPrefix = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ ";
-                    const bismillahSimple = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ ";
-
-                    if (cleanText.startsWith(bismillahPrefix)) {
-                        cleanText = cleanText.substring(bismillahPrefix.length);
-                    } else if (cleanText.startsWith(bismillahSimple)) {
-                        cleanText = cleanText.substring(bismillahSimple.length);
-                    }
-                }
-
-                return {
-                    number: ayah.number, // Global number
-                    numberInSurah: ayah.numberInSurah,
-                    text: cleanText,
-                    // Fallback to empty string if translation missing (shouldn't happen with valid data)
-                    translation: translationSurah?.ayahs[index]?.text || '',
-                    audio: getAudioUrl(ayah.number),
-                    juz: ayah.juz,
-                    page: ayah.page,
-                };
-            });
-
-            const result = {
+            resolve({
                 number: arabicSurah.number,
                 name: arabicSurah.name,
                 englishName: arabicSurah.englishName,
@@ -90,11 +192,8 @@ export const getSurahWithTranslation = async (surahNumber) => {
                 revelationType: arabicSurah.revelationType,
                 numberOfAyahs: arabicSurah.ayahs.length,
                 ayahs: combinedAyahs,
-            };
-
-            resolve(result);
+            });
         } catch (error) {
-            console.error(`Error loading Surah ${surahNumber}:`, error);
             reject(error);
         }
     });
@@ -102,15 +201,13 @@ export const getSurahWithTranslation = async (surahNumber) => {
 
 /**
  * Get audio URL for an ayah
- * @param {number} ayahNumber - Global ayah number (1-6236)
- * @param {string} reciter - Reciter identifier
  */
 export const getAudioUrl = (ayahNumber, reciter = 'ar.alafasy') => {
     return `${BASE_AUDIO_URL}/${reciter}/${ayahNumber}`;
 };
 
 /**
- * Available reciters
+ * Constants
  */
 export const RECITERS = [
     { id: 'ar.alafasy', name: 'Mishary Rashid Alafasy', language: 'Arabic' },
@@ -120,23 +217,17 @@ export const RECITERS = [
     { id: 'ar.shaatree', name: 'Abu Bakr Ash-Shaatree', language: 'Arabic' },
 ];
 
-/**
- * Available translations
- */
 export const TRANSLATIONS = [
     { id: 'en.sahih', name: 'Sahih International', language: 'English' },
     { id: 'en.yusufali', name: 'Yusuf Ali', language: 'English' },
-    { id: 'en.pickthall', name: 'Pickthall', language: 'English' },
-    { id: 'en.arberry', name: 'Arberry', language: 'English' },
-    { id: 'ur.jalandhry', name: 'Jalandhry', language: 'Urdu' },
-    { id: 'ur.maududi', name: 'Maududi', language: 'Urdu' },
 ];
 
 export default {
     getAllSurahs,
-    getSurah,
-    getSurahWithTranslation,
+    getSections,
+    getSectionData,
     getAudioUrl,
     RECITERS,
     TRANSLATIONS,
 };
+
